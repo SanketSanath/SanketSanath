@@ -29,15 +29,17 @@
 
 const VISITED_PLACES = [
     { name: "Bhimavaram", state: "Andhra Pradesh", lat: 16.53, lng: 81.50 },
-//    { name: "Araria", state: "Bihar", lat: 26.15, lng: 87.52 },
-    { name: "Bhagalpur", state: "Bihar", lat: 25.25, lng: 87.01 },
+//    { name: "Araria", state: "Bihar", lat: 26.15, lng: 87.45 },
+    { name: "Bhagalpur", state: "Bihar", lat: 25.25, lng: 87.00 },
     { name: "Darbhanga", state: "Bihar", lat: 26.15, lng: 85.90 },
 //    { name: "Madhepura", state: "Bihar", lat: 25.92, lng: 87.00 },
-    { name: "Nalanda", state: "Bihar", lat: 25.10, lng: 85.45 },
-    { name: "Patna", state: "Bihar", lat: 25.60, lng: 85.14 },
+    { name: "Rajgir", state: "Bihar", lat: 25.00, lng: 85.40 },
+    { name: "Patna", state: "Bihar", lat: 25.60, lng: 85.15 },
 //    { name: "Saharsa", state: "Bihar", lat: 25.88, lng: 86.60 },
     { name: "Siwan", state: "Bihar", lat: 26.22, lng: 84.36 },
 //    { name: "Supaul", state: "Bihar", lat: 26.12, lng: 86.60 },
+//    { name: "Home", state: "Bihar", lat: 26.41, lng: 87.02 },
+
 //    { name: "Delhi", state: "Delhi", lat: 28.65, lng: 77.23 },
     { name: "Goa", state: "Goa", lat: 15.25, lng: 73.90 },
 //    { name: "Gurugram", state: "Haryana", lat: 28.46, lng: 77.03 },
@@ -58,24 +60,31 @@ const VISITED_PLACES = [
     { name: "Udaipur", state: "Rajasthan", lat: 24.58, lng: 73.68 },
     { name: "Haldighati Mountain", state: "Rajasthan", lat: 24.892869, lng: 73.7024123 },
     { name: "Chennai", state: "Tamil Nadu", lat: 13.08, lng: 80.27 },
+
     { name: "Chakrata", state: "Uttarakhand", lat: 30.70, lng: 77.86 },
+    { name: "Ramnagar (Jim Corbett)", state: "Uttarakhand", lat: 29.41, lng: 79.13 },
     { name: "Rishikesh", state: "Uttarakhand", lat: 30.08, lng: 78.22 },
-    { name: "Nainital", state: "Uttarakhand", lat: 29.38, lng: 79.46 },
+    { name: "Nainital", state: "Uttarakhand", lat: 29.39, lng: 79.45 },
+    { name: "Bhimtal", state: "Uttarakhand", lat: 29.35, lng: 79.556 },
     { name: "Pithoragarh", state: "Uttarakhand", lat: 29.5904843, lng: 80.2102588 },
     { name: "Munsyari", state: "Uttarakhand", lat: 30.0702815, lng: 80.2265238 },
     { name: "Devprayag", state: "Uttarakhand", lat: 30.1458785, lng: 78.5953224 },
-    { name: "Bhimtal", state: "Uttarakhand", lat: 29.3489223, lng: 79.5328937 },
+
     { name: "Agra", state: "Uttar Pradesh", lat: 27.18, lng: 78.01 },
     { name: "Brijghat", state: "Uttar Pradesh", lat: 28.76, lng: 78.14 },
     { name: "Mathura", state: "Uttar Pradesh", lat: 27.49, lng: 77.67 },
     { name: "Meerut", state: "Uttar Pradesh", lat: 28.98, lng: 77.71 },
     { name: "Varanasi", state: "Uttar Pradesh", lat: 25.32, lng: 83.00 },
+
     { name: "Darjiling", state: "West Bengal", lat: 27.04, lng: 88.26 },
+    { name: "Mirik", state: "West Bengal", lat: 26.89, lng: 88.18 },
     { name: "Kolkata", state: "West Bengal", lat: 22.57, lng: 88.36 },
-    { name: "Itahari", state: "Nepal", lat: 26.86, lng: 87.06 },
-    { name: "Kanyam", state: "Nepal", lat: 26.86, lng: 87.76 },
+
+    { name: "Itahari", state: "Nepal", lat: 26.66, lng: 87.27 },
+    { name: "Kanyam", state: "Nepal", lat: 26.86, lng: 88.08 },
+//    { name: "Shree Antu", state: "Nepal", lat: 26.87, lng: 88.14 },
     { name: "Janakpur", state: "Nepal", lat: 26.75, lng: 85.85 },
-    { name: "Biratnagar", state: "Nepal", lat: 26.58, lng: 87.06 }
+    { name: "Biratnagar", state: "Nepal", lat: 26.50, lng: 87.28 }
 ];
 
 const VISITED_AREAS = [
