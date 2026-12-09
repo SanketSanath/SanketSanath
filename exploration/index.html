@@ -11,12 +11,14 @@
         if (mapEmbed) document.documentElement.classList.add("map-embed");
     </script>
     <script src="https://d3js.org/d3.v6.min.js"></script>
+    <script defer src="../css_n_js/js/site-keyboard.js"></script>
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/bootstrap.min.css">
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/loader.css">
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/nav-left.css">
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.0/css/all.css"
           integrity="sha384-Mmxa0mLqhmOeaE8vgOSbKacftZcsNYDjQzuCOm6D02luYSzBG8vpaOykv9lFQ51Y" crossorigin="anonymous">
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/style.css">
+    <link rel="stylesheet" href="exploration-views.css">
     <link href="https://fonts.googleapis.com/css2?family=Raleway|Work+Sans:wght@400;500;600&display=swap"
           rel="stylesheet">
 
@@ -140,7 +142,6 @@
         }
 
         .expl-theme-reference { font-size: 12px; color: #555d63; margin: 0 16px 14px; }
-        .expl-theme-reference a, #thematic-lists .theme-source span { color: #236aa9; }
         #thematic-lists .table-scroll { max-height: min(65vh, 540px); overflow: auto; border-radius: 0 0 10px 10px; }
         #thematic-lists .theme-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
         #thematic-lists .theme-table th, #thematic-lists .theme-table td {
@@ -160,8 +161,6 @@
         #thematic-lists .theme-table td:last-child { width: 24%; }
         #thematic-lists .theme-table td:first-child { font-weight: 600; }
         #thematic-lists .theme-table tr:last-child td { border-bottom: 0; }
-        #thematic-lists .theme-source { color: inherit; }
-        #thematic-lists .theme-source:hover { color: #236aa9; }
         #thematic-lists .theme-note { display: block; margin-top: 2px; font-weight: 400; }
         #thematic-lists .route-metric { font-variant-numeric: tabular-nums; }
         #thematic-lists .visit-status {
@@ -294,6 +293,7 @@
 
         #map-status[hidden],
         .map-embed .navbar,
+        .map-embed .exploration-header,
         .map-embed .loader-wrapper,
         .map-embed .expl-section:not(#scratch-map),
         .map-embed #scratch-map > :not(#map-wrapper) {
@@ -649,41 +649,39 @@
 <body>
 
     <!-- ── Left Navbar (same as main site) ── -->
-    <nav class="navbar navbar-expand-md navbar-dark bg-nav-col fixed-left justify-content-md-center"
-         style="text-align: center;">
+    <nav class="navbar navbar-expand-md navbar-dark bg-nav-col fixed-left justify-content-md-center portfolio-nav"
+         aria-label="Portfolio" style="text-align: center;">
         <div>
             <div style="width: 90%; margin: auto;">
-                <a class="navbar-brand" href="../index.html">
-                    <img style="width: 30px; height: 30px;" src="../images/base2withcolor.svg"> Sanket Sanath
+                <a class="navbar-brand" href="../">
+                    <img style="width: 30px; height: 30px;" src="../images/base2withcolor.svg" alt=""> Sanket Sanath
                 </a>
             </div>
         </div>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navExpl"
+        <button class="navbar-toggler" type="button"
                 aria-controls="navExpl" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navExpl">
             <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="../index.html"><i class="fas fa-home"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://chaurahasite.wordpress.com/"><i
-                        class="fas fa-blog"></i> Blog</a></li>
-                <li class="nav-item"><a class="nav-link" href="../books.html"><i class="fas fa-book-open"></i> Books</a>
-                </li>
-                <li class="nav-item active"><a class="nav-link" href="#"><i class="fas fa-compass"></i> Exploration</a></li>
-                <li class="nav-item"><a class="nav-link" href="#thematic-lists"><i class="fas fa-list-ul" aria-hidden="true"></i> Thematic lists</a></li>
-                <li class="nav-item">
-                    <div id="smprofiles">
-                        <a href="https://www.linkedin.com/in/sanketsanath" target="_blank"><i
-                                class="fab fa-linkedin-in dedh"></i></a>
-                        <a href="https://github.com/SanketSanath" target="_blank"><i class="fab fa-github dedh"></i></a>
-                        <a href="mailto:sanathsanket@gmail.com" target="_blank"><i class="fas fa-envelope dedh"></i></a>
-                    </div>
-                </li>
+                <li class="nav-item"><a class="nav-link" href="../"><i class="fas fa-home" aria-hidden="true"></i> Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="../reading/"><i class="fas fa-bookmark" aria-hidden="true"></i> Reading</a></li>
+                <li class="nav-item active"><a class="nav-link" href="./" aria-current="page"><i class="fas fa-compass" aria-hidden="true"></i> Exploration</a></li>
+                <li class="nav-item"><a class="nav-link" href="../terminal/"><i class="fas fa-terminal" aria-hidden="true"></i> Terminal</a></li>
             </ul>
         </div>
     </nav>
 
     <div class="page-wrapper">
+        <header class="exploration-header">
+            <h1>Exploration</h1>
+            <nav class="exploration-views" aria-label="Exploration views">
+                <a href="#log" aria-current="page" data-keyboard-shortcut="l" aria-keyshortcuts="L">Log <kbd aria-hidden="true">L</kbd></a>
+                <a href="#charts" data-keyboard-shortcut="c" aria-keyshortcuts="C">Charts <kbd aria-hidden="true">C</kbd></a>
+            </nav>
+        </header>
+
+        <div id="exploration-log">
 
         <!-- ══════════════════════════════════════════════
              SECTION 1 — WORLD FLAGS
@@ -694,6 +692,7 @@
             <hr class="section-divider">
 
             <div id="world-flags"></div>
+            <a href="#thematic-lists">Jump to thematic lists</a>
         </section>
 
         <!-- ══════════════════════════════════════════════
@@ -752,6 +751,8 @@
             </div>
         </section>
 
+        </div>
+        <section id="exploration-charts" aria-label="Exploration charts" hidden></section>
     </div><!-- /page-wrapper -->
 
     <div id="expl-tooltip"></div>
@@ -763,10 +764,10 @@
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
             integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
             crossorigin="anonymous"></script>
-    <script src="../css_n_js/js/bootstrap.min.js"></script>
     <script src="data.js"></script>
     <script src="travel-themes.js"></script>
     <script src="travel-checklist.js"></script>
+    <script src="exploration-charts.js"></script>
 
     <script>
         $(window).on("load", function () { $(".loader-wrapper").hide(); });
@@ -1452,11 +1453,9 @@
                 filter.innerHTML = Object.entries(TRAVEL_VISIT_LABELS).map(([key, label]) =>
                     `<option value="${key}"${key === status ? " selected" : ""}>${label} (${groups[activeKey][key].length})</option>`
                 ).join("");
-                reference.innerHTML = theme.source
-                    ? `<a href="${escapeHtml(theme.source.url)}" target="_blank" rel="noopener">${escapeHtml(theme.source.label)} <span aria-hidden="true">↗</span></a>`
-                    : theme.hasRouteMetrics ? TRAVEL_ROUTE_NOTE : "";
+                reference.textContent = theme.source?.label ?? (theme.hasRouteMetrics ? TRAVEL_ROUTE_NOTE : "");
                 reference.hidden = !reference.textContent;
-                checklist.innerHTML = renderTravelChecklist(theme, groups[activeKey][status], status);
+                checklist.innerHTML = renderTravelChecklist(theme, groups[activeKey][status], status, { linkSources: false });
             }
 
             picker.addEventListener("click", event => {
@@ -1471,12 +1470,38 @@
             container.hidden = false;
         }
 
+        let redrawScratchMap;
         if (!mapEmbed) {
             renderWorldFlags();
             renderTravelTimeline();
             renderBucketList();
             initializeThematicLists();
             initializeExplorationMotion();
+
+            const log = document.getElementById("exploration-log");
+            const charts = document.getElementById("exploration-charts");
+            const viewLinks = document.querySelectorAll(".exploration-views a");
+            renderExplorationCharts(charts, parseMonth, escapeHtml);
+
+            function updateView() {
+                const hash = location.hash;
+                const wasShowingCharts = log.hidden;
+                const showCharts = hash === "#charts";
+                log.hidden = showCharts;
+                charts.hidden = !showCharts;
+                for (const link of viewLinks) {
+                    if (link.hash === (showCharts ? "#charts" : "#log")) link.setAttribute("aria-current", "page");
+                    else link.removeAttribute("aria-current");
+                }
+                if (!showCharts) redrawScratchMap?.();
+                if (wasShowingCharts && !showCharts) {
+                    const section = document.getElementById(hash.slice(1));
+                    if (log.contains(section)) section.scrollIntoView();
+                }
+                if (hash === "#charts" || hash === "#log") window.scrollTo(0, 0);
+            }
+            window.addEventListener("hashchange", updateView);
+            updateView();
         }
 
         // ── Load & resize ─────────────────────────────────────────────────
@@ -1492,25 +1517,23 @@
                 const preferredHeight = Math.max(340, container.clientWidth * 0.62);
                 container.style.height = Math.min(preferredHeight, availableHeight) + "px";
             };
-            setMapHeight();
-            let renderedMapWidth = container.clientWidth;
-            let renderedMapHeight = container.clientHeight;
-
-            renderIndiaMap(indiaData, nepalData);
-            document.getElementById("map-status").hidden = true;
+            let renderedMapWidth = 0;
+            let renderedMapHeight = 0;
+            redrawScratchMap = () => {
+                const width = container.clientWidth;
+                if (!width || (width === renderedMapWidth && (!mapEmbed || container.clientHeight === renderedMapHeight))) return;
+                setMapHeight();
+                renderedMapWidth = width;
+                renderedMapHeight = container.clientHeight;
+                renderIndiaMap(indiaData, nepalData);
+                document.getElementById("map-status").hidden = true;
+            };
+            redrawScratchMap();
 
             let t;
             window.addEventListener("resize", () => {
                 clearTimeout(t);
-                t = setTimeout(() => {
-                    const nextMapWidth = container.clientWidth;
-                    const nextMapHeight = container.clientHeight;
-                    if (nextMapWidth === renderedMapWidth && (!mapEmbed || nextMapHeight === renderedMapHeight)) return;
-                    renderedMapWidth = nextMapWidth;
-                    setMapHeight();
-                    renderedMapHeight = container.clientHeight;
-                    renderIndiaMap(indiaData, nepalData);
-                }, 150);
+                t = setTimeout(redrawScratchMap, 150);
             });
         }
 

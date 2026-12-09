@@ -1,0 +1,40 @@
+.keyboard-help {
+    box-sizing: border-box;
+    width: min(30rem, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 18px;
+    overflow: auto;
+    border: 1px solid GrayText;
+    border-radius: 10px;
+    background: Canvas;
+    color: CanvasText;
+    font: 14px/1.45 system-ui, sans-serif;
+}
+
+.keyboard-help::backdrop { background: rgb(0 0 0 / 55%); }
+
+.keyboard-help form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.keyboard-help h2 { margin: 0; font: 650 18px/1.25 system-ui, sans-serif; }
+.keyboard-help dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 0; }
+.keyboard-help dt, .keyboard-help dd { margin: 0; font-weight: 400; }
+.keyboard-help a { color: LinkText; text-decoration: underline; }
+.keyboard-help p { margin: 12px 0 0; }
+
+.keyboard-help kbd {
+    display: inline-block;
+    padding: 1px 4px;
+    border: 1px solid GrayText;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: 12px/1.25 ui-monospace, monospace;
+    white-space: nowrap;
+}

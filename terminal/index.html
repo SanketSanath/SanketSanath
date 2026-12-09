@@ -7,6 +7,7 @@
   <meta name="description" content="Explore Sanket Sanath’s reading log, travel records, and activity timeline.">
   <title>Life Terminal | Sanket Sanath</title>
   <link rel="stylesheet" href="terminal.css">
+  <script defer src="../css_n_js/js/site-keyboard.js"></script>
   <script defer src="../reading/books-data.js"></script>
   <script defer src="../exploration/data.js"></script>
   <script defer src="../exploration/travel-themes.js"></script>
@@ -23,8 +24,8 @@
       </a>
       <div class="masthead-actions">
         <a class="portfolio-link" href="../index.html">Portfolio <span aria-hidden="true">↗</span></a>
-        <button class="search-trigger" id="open-search" type="button" aria-keyshortcuts="Control+k Meta+k" disabled>
-          <span>Search records</span>
+        <button class="search-trigger" id="open-search" type="button" aria-keyshortcuts="/ Control+K Meta+K" disabled>
+          <span>Search</span>
           <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
         </button>
       </div>
@@ -58,10 +59,10 @@
 
   <dialog id="record-search" aria-labelledby="search-heading">
     <div class="search-heading">
-      <h2 id="search-heading">Search records</h2>
+      <h2 id="search-heading">Search records and commands</h2>
       <form method="dialog"><button type="submit" aria-label="Close search">Close <kbd aria-hidden="true">Esc</kbd></button></form>
     </div>
-    <input id="search-input" type="search" placeholder="Titles, authors, places…" aria-label="Search titles, authors, and places" autocomplete="off" autofocus>
+    <input id="search-input" type="search" placeholder="Find records, or type / for commands…" aria-label="Search records or type slash for commands" autocomplete="off" autofocus>
     <p class="search-status" id="search-status" role="status"></p>
     <ul class="search-results" id="search-results"></ul>
   </dialog>

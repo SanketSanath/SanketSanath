@@ -8,8 +8,6 @@
     const count = document.querySelector("#reading-count");
     const results = document.querySelector("#reading-results");
     const views = [...document.querySelectorAll(".reading-views a")];
-    const menuToggle = document.querySelector(".reading-nav .navbar-toggler");
-    const menu = document.querySelector("#reading-navigation");
 
     const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
     const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -219,6 +217,13 @@
     }
 
     search.addEventListener("input", render);
+    document.addEventListener("keydown", event => {
+        if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+        if (event.target.closest("dialog[open]")) return;
+        event.preventDefault();
+        search.focus();
+    });
     for (const button of groupButtons) {
         button.addEventListener("click", () => {
             groupMode = button.dataset.group;
@@ -246,17 +251,6 @@
         if (focusList) {
             results.focus();
             focusList = false;
-        }
-    });
-
-    menuToggle.addEventListener("click", () => {
-        menuToggle.setAttribute("aria-expanded", String(menu.classList.toggle("show")));
-    });
-    document.querySelector(".reading-nav").addEventListener("keydown", event => {
-        if (event.key === "Escape" && menu.classList.contains("show")) {
-            menu.classList.remove("show");
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.focus();
         }
     });
 

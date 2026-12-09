@@ -3,6 +3,9 @@
 
   const views = ["overview", "reading", "travel", "timeline"];
   const kindNames = { reading: "Reading", travel: "Travel" };
+  const readingViews = [["books", "Books", "b"], ["charts", "Charts", "c"]];
+  const travelViews = [["trips", "Trips", "1"], ["places", "Places", "2"], ["themes", "Theme lists", "3"],
+    ["map", "Scratch map", "4"], ["passport", "Passport", "5"]];
   const main = document.querySelector("#content");
   const navLinks = document.querySelectorAll("[data-view]");
   const searchButton = document.querySelector("#open-search");
@@ -68,6 +71,11 @@
   })).sort((a, b) => compareText(a.title, b.title));
   const placesCount = locations.filter(location => location.type === "Place").length;
   const allRecords = [...books, ...trips, ...locations];
+  const countries = (typeof WORLD_FLAGS === "undefined" ? [] : WORLD_FLAGS).flatMap(group => group.countries)
+    .map((country, index) => ({
+      ...country, id: `country-${index}`, title: country.name, kind: "travel", type: "Country",
+      label: country.next ? "Next on the list" : "Visited",
+    }));
   const travelThemes = Object.entries(typeof TRAVEL_THEMES === "undefined" ? {} : TRAVEL_THEMES).map(
     ([key, theme]) => ({
       ...theme,
@@ -90,7 +98,7 @@
 
   const activity = allRecords.filter(record => record.date).sort(latestFirst);
   const sortedTrips = [...trips].sort(latestFirst);
-  const searchIndex = [...allRecords, ...travelThemes.flatMap(theme => theme.entries)].sort(latestFirst).map(record => ({
+  const searchIndex = [...allRecords, ...countries, ...travelThemes.flatMap(theme => theme.entries)].sort(latestFirst).map(record => ({
     record,
     text: [record.title, record.author, record.genres, record.language, record.label, record.state, record.route, record.trailhead,
       record.type, record.components?.map(component => component.name)]
@@ -129,7 +137,8 @@
 
   function routeFor(record) {
     if (record.theme) return hrefFor("travel", { view: "themes", theme: record.theme, record: record.id });
-    return hrefFor(record.kind, { record: record.id });
+    const view = { Place: "places", Area: "places", Country: "passport" }[record.type];
+    return hrefFor(record.kind, { view, record: record.id });
   }
 
   function currentRoute() {
@@ -142,6 +151,13 @@
       <div><h1 tabindex="-1">${title}</h1><p>${description}</p></div>
       ${end}
     </header>`;
+  }
+
+  function subnav(tab, label, options, selected, values = {}) {
+    return `<nav class="subview-nav" aria-label="${label}">${options.map(([key, name, shortcut]) =>
+      `<a href="${hrefFor(tab, { view: key, ...values })}" data-subview-key="${shortcut}" aria-keyshortcuts="${shortcut.toUpperCase()}"${
+        key === selected ? ' aria-current="page"' : ""}>${name} <kbd aria-hidden="true">${shortcut.toUpperCase()}</kbd></a>`
+    ).join("")}</nav>`;
   }
 
   function panel(title, content, { meta = "", className = "", id = "" } = {}) {
@@ -189,26 +205,37 @@
     </li>`).join("")}</ul>`;
   }
 
-  function annualChart() {
+  const activitySeries = [["reading", "Books read", "book", "books"], ["travel", "Trips taken", "trip", "trips"]];
+
+  function annualChart(params) {
     if (!yearRange.length) return empty("No dated records yet.");
+    const visible = activitySeries.filter(([, , , param]) => params.get(param) !== "off");
+    const legend = `<div class="legend" role="group" aria-label="Activity chart series">${activitySeries.map(
+      ([kind, label, , param]) => `<label><input id="series-${param}" type="checkbox" data-series="${param}"${
+        params.get(param) !== "off" ? " checked" : ""}><i class="key-${kind}" aria-hidden="true"></i> ${label}</label>`
+    ).join("")}</div>`;
+    if (!visible.length) return `<div class="chart-shell">${legend}<p class="chart-empty">Select Books read or Trips taken to show activity.</p></div>`;
 
     const counts = new Map(yearRange.map(year => [year, { reading: 0, travel: 0 }]));
     for (const record of activity) counts.get(record.date.year)[record.kind] += 1;
-    const max = Math.max(...Array.from(counts.values(), ({ reading, travel }) => reading + travel));
-    const interval = Math.ceil(max / 4);
+    const max = Math.max(...Array.from(counts.values(), year => visible.reduce((sum, [kind]) => sum + year[kind], 0)));
+    const interval = Math.max(1, Math.ceil(max / 4));
     const upper = interval * 4;
-    const columns = [...counts].map(([year, { reading, travel }]) => {
-      const label = `${year}: ${reading} reading, ${travel} travel. Open timeline.`;
-      return `<a class="year-column" href="${hrefFor("timeline", { year })}" title="${label}" aria-label="${label}">
+    const type = visible.length === 1 ? visible[0][0] : "";
+    const columns = [...counts].map(([year, totals]) => {
+      const tally = visible.map(([kind, , unit]) => `${totals[kind]} ${unit}${totals[kind] === 1 ? "" : "s"}`).join(", ");
+      const label = `${year}: ${tally}. Open timeline.`;
+      return `<a class="year-column" href="${hrefFor("timeline", { year, type })}" title="${label}" aria-label="${label}">
         <span class="stack" aria-hidden="true">
-          ${travel ? `<span class="segment-travel" style="--size:${travel / upper * 100}%"></span>` : ""}
-          ${reading ? `<span class="segment-reading" style="--size:${reading / upper * 100}%"></span>` : ""}
+          ${visible.slice().reverse().map(([kind]) => totals[kind]
+            ? `<span class="segment-${kind}" style="--size:${totals[kind] / upper * 100}%"></span>` : "").join("")}
         </span>
         <span class="year-label" aria-hidden="true"><span class="year-full">${year}</span><span class="year-short">’${year.slice(-2)}</span></span>
       </a>`;
     }).join("");
 
     return `<div class="chart-shell">
+      ${legend}
       <div class="chart-scroll" tabindex="0" role="group" aria-label="Activity by year. Select a year to open the timeline.">
         <div class="chart" style="--years:${yearRange.length}">
           <div class="chart-ticks" aria-hidden="true">${[0, 1, 2, 3, 4].map(step =>
@@ -218,16 +245,15 @@
           <div class="chart-series">${columns}</div>
         </div>
       </div>
-      <div class="legend"><span><i class="key-reading"></i> Books read</span><span><i class="key-travel"></i> Trips taken</span></div>
     </div>`;
   }
 
-  function overview() {
+  function overview(params) {
     const metrics = [
       ["Books logged", booksAvailable ? books.length : null, "reading"],
       ["Trips logged", travelAvailable ? trips.length : null, "travel"],
-      ["Places visited", travelAvailable ? placesCount : null, "travel", { section: "places" }],
-      ["Areas explored", travelAvailable ? locations.length - placesCount : null, "travel", { section: "places" }],
+      ["Places visited", travelAvailable ? placesCount : null, "travel", { view: "places", section: "places" }],
+      ["Areas explored", travelAvailable ? locations.length - placesCount : null, "travel", { view: "places", section: "places" }],
     ];
     const metricsHtml = metrics.map(([label, count, view, params]) => `<a class="metric" data-kind="${view}" href="${hrefFor(view, params)}">
       <span class="metric-label">${label}</span>
@@ -239,8 +265,9 @@
     return `${header("Overview", "Reading, travel, and the records that connect them.", yearSpan ? `<span class="period">${yearSpan}</span>` : "")}
       <div class="metrics">${metricsHtml}</div>
       <div class="panel-grid">
-        ${panel("Activity by year", annualChart(), { meta: '<span class="panel-head-meta">Dated records</span>' })}
+        ${panel("Activity by year", annualChart(params), { id: "activity-by-year", meta: '<span class="panel-head-meta">Dated records</span>' })}
         ${panel("Recent activity", activity.length ? activityList(activity.slice(0, 6)) : empty("No dated activity yet."), {
+          id: "recent-activity",
           meta: '<a class="text-link" href="#timeline">Full timeline <span aria-hidden="true">→</span></a>',
         })}
       </div>`;
@@ -306,7 +333,24 @@
     </div>`;
   }
 
+  function readingCharts(books, bookParams) {
+    const yearCounts = breakdown(books.map(book => book.date?.year)).sort(([a], [b]) => b.localeCompare(a));
+    const undatedCount = books.filter(book => !book.date).length;
+    const years = yearCounts.length ? barList(yearCounts, "reading", "year", bookParams, null, "book") : empty("No dated books in these results.");
+    const undatedLink = undatedCount
+      ? `<p class="chart-note"><a class="text-link" href="${hrefFor("reading", { ...bookParams, year: "undated" })}">${undatedCount} without a read date</a></p>`
+      : "";
+    return `<div class="panel-grid equal">
+      ${panel("Books by year", years + undatedLink, { className: "reading-bars", id: "books-by-year" })}
+      ${panel("Books by genre", barList(breakdown(books.flatMap(book => book.genres)), "reading", "genre", bookParams, null, "book"),
+        { className: "reading-bars", id: "books-by-genre" })}
+      ${panel("Books by language", barList(breakdown(books.map(book => book.language)), "reading", "language", bookParams, null, "book"),
+        { className: "reading-bars", id: "books-by-language" })}
+    </div>`;
+  }
+
   function reading(params) {
+    const view = params.get("view") === "charts" ? "charts" : "books";
     const year = params.get("year") ?? "";
     const genre = params.get("genre") ?? "";
     const language = params.get("language") ?? "";
@@ -316,26 +360,25 @@
     const filtered = books.filter(book => (!year || (book.date?.year ?? "undated") === year)
       && (!genre || book.genres.includes(genre))
       && (!language || book.language === language));
-    const chartParams = { year, genre, language, sort: requestedSort, direction: params.get("direction") };
-    const yearCounts = breakdown(filtered.map(book => book.date?.year)).sort(([a], [b]) => b.localeCompare(a));
+    const filters = { year, genre, language, sort: requestedSort, direction: params.get("direction") };
+    const resetUrl = hrefFor("reading", { view, sort: requestedSort, direction: params.get("direction") });
+    const bookTable = () => panel("Reading records", filtered.length
+      ? readingTable(sortBooks(filtered, order, direction), order, direction, params)
+      : empty("No books match these filters."), {
+      meta: `<span class="panel-head-meta">${number.format(filtered.length)} of ${number.format(books.length)} books</span>`,
+      id: "reading-records",
+    });
 
     return `${header("Reading", "Books logged, with ratings, genres, and languages.",
       '<a class="text-link" href="../reading/index.html">Reading log <span aria-hidden="true">↗</span></a>')}
+      ${subnav("reading", "Reading views", readingViews, view, filters)}
       <div class="filterbar" role="group" aria-label="Reading filters">
         ${filter("year", "Year", year, bookYears, "All years")}
         ${filter("genre", "Genre", genre, genres, "All genres")}
         ${filter("language", "Language", language, languages, "All languages")}
-        ${year || genre || language ? '<a class="text-link" href="#reading">Clear filters</a>' : ""}
+        ${year || genre || language ? `<a class="text-link" href="${resetUrl}">Clear filters</a>` : ""}
       </div>
-      <div class="panel-grid equal">
-        ${panel("Books by year", barList(yearCounts, "reading", "year", chartParams, year, "book"), { className: "reading-bars" })}
-        ${panel("Books by genre", barList(breakdown(filtered.flatMap(book => book.genres)), "reading", "genre", chartParams, genre, "book"), { className: "reading-bars" })}
-      </div>
-      ${panel("Reading records", filtered.length
-        ? readingTable(sortBooks(filtered, order, direction), order, direction, params)
-        : empty("No books match these filters."), {
-        meta: `<span class="panel-head-meta">${number.format(filtered.length)} of ${number.format(books.length)} books</span>`,
-      })}
+      ${view === "charts" ? readingCharts(filtered, { ...filters, view: "books" }) : bookTable()}
     `;
   }
 
@@ -361,7 +404,7 @@
       const href = hrefFor("travel", { view: "themes", theme: theme.key, status: statusQuery(value) });
       return `<a href="${href}"${activeStatus === value ? ' aria-current="page"' : ""}>${label} <span>${groups[value].length}</span></a>`;
     }).join("");
-    const table = renderTravelChecklist(theme, groups[activeStatus], activeStatus, params.get("record"));
+    const table = renderTravelChecklist(theme, groups[activeStatus], activeStatus, { selectedId: params.get("record") });
 
     return `<nav class="theme-picker" aria-label="Travel themes">${themeNav}</nav>
       ${panel(theme.name, `<div class="theme-toolbar">
@@ -373,12 +416,11 @@
   }
 
   function travel(params) {
-    const views = [["", "Trips and places"], ["themes", "Theme lists"], ["map", "Scratch map"]];
-    const view = views.find(([key]) => key === params.get("view"))?.[0] ?? "";
-    const viewNav = views.map(([key, label]) => `<a href="${hrefFor("travel", { view: key })}"${key === view ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+    const placesLink = params.has("region") || params.get("section") === "places" || /^(place|area)-/.test(params.get("record") ?? "");
+    const view = travelViews.find(([key]) => key === params.get("view"))?.[0] ?? (placesLink ? "places" : "trips");
     const title = `${header("Travel", "Trips, routes, and places explored.",
       '<a class="text-link" href="../exploration/index.html">Exploration map <span aria-hidden="true">↗</span></a>')}
-      <nav class="travel-views" aria-label="Travel views">${viewNav}</nav>`;
+      ${subnav("travel", "Travel views", travelViews, view)}`;
 
     if (view === "themes") return title + travelThemeView(params);
     if (view === "map") {
@@ -387,13 +429,12 @@
         meta: '<span class="panel-head-meta">Select a region to zoom · Esc to reset</span>',
       });
     }
-    return title + travelRecords(params);
+    if (view === "passport") return title + passport(params);
+    return title + (view === "places" ? placesView(params) : tripsView(params));
   }
 
-  function travelRecords(params) {
+  function tripsView(params) {
     const selectedRecord = params.get("record");
-    const region = params.get("region") ?? "";
-    const filteredPlaces = locations.filter(place => !region || place.state === region);
     const tripRows = sortedTrips.map(trip => {
       const route = trip.route?.length ? `<p class="trip-route">${trip.route.map(escapeHtml).join(" → ")}</p>` : "";
       const story = trip.story ? `<p>${escapeHtml(trip.story)}</p>` : "";
@@ -405,18 +446,23 @@
         <td>${escapeHtml(trip.label)}</td><td class="date-cell">${timeLabel(trip.date)}</td>
       </tr>`;
     }).join("");
+
+    return panel("Trips", tripRows ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Trips table">
+      <table class="trip-table" aria-label="Trips"><thead><tr><th scope="col">Trip</th><th scope="col">Region</th><th scope="col">Date</th></tr></thead><tbody>${tripRows}</tbody></table>
+    </div>` : empty("No trips are available."), {
+      meta: `<span class="panel-head-meta">${number.format(trips.length)} logged</span>`,
+    });
+  }
+
+  function placesView(params) {
+    const selectedRecord = params.get("record");
+    const region = params.get("region") ?? "";
+    const filteredPlaces = locations.filter(place => !region || place.state === region);
     const placeRows = filteredPlaces.map(place => `<tr ${recordAttributes(place, selectedRecord)}>
       <td>${escapeHtml(place.title)}</td><td>${escapeHtml(place.state)}</td><td>${place.type}</td>
     </tr>`).join("");
 
     return `<div class="panel-grid travel-grid">
-        ${panel("Trips", tripRows ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Trips table">
-          <table class="trip-table" aria-label="Trips"><thead><tr><th scope="col">Trip</th><th scope="col">Region</th><th scope="col">Date</th></tr></thead><tbody>${tripRows}</tbody></table>
-        </div>` : empty("No trips are available."), {
-          meta: `<span class="panel-head-meta">${number.format(trips.length)} logged</span>`,
-        })}
-        <div>
-          ${panel("Places and areas by region", barList(regions, "travel", "region", {}, region, "record"))}
           ${panel("Places and areas", placeRows ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Places and areas table">
             <table aria-label="Places and areas"><thead><tr><th scope="col">Location</th><th scope="col">Region</th><th scope="col">Type</th></tr></thead><tbody>${placeRows}</tbody></table>
           </div>` : empty("No places or areas match this region."), {
@@ -424,8 +470,20 @@
             className: "travel-place-panel",
             id: "places",
           })}
-        </div>
+          ${panel("Places and areas by region", barList(regions, "travel", "region", { view: "places" }, region, "record"), { id: "regions" })}
       </div>`;
+  }
+
+  function passport(params) {
+    const selected = params.get("record");
+    const groups = [["Visited countries", "visited-countries", countries.filter(country => !country.next)],
+      ["Next on the list", "upcoming-countries", countries.filter(country => country.next)]];
+    return `<div class="panel-grid equal">${groups.map(([title, id, entries]) => panel(title, entries.length
+      ? `<ul class="passport-countries">${entries.map(country => `<li ${recordAttributes(country, selected)}>
+          <span class="passport-flag" aria-hidden="true">${escapeHtml(country.flag)}</span><span>${escapeHtml(country.title)}</span>
+        </li>`).join("")}</ul>` : empty("No countries logged here."), {
+      id, meta: `<span class="panel-head-meta">${number.format(entries.length)} ${entries.length === 1 ? "country" : "countries"}</span>`,
+    })).join("")}</div>`;
   }
 
   function timeline(params) {
@@ -459,14 +517,16 @@
     const unavailable = [!booksAvailable && "reading", !travelAvailable && "travel"].filter(Boolean);
     const alert = unavailable.length ? `<p class="source-alert" role="status">Could not load ${unavailable.join(" and ")} data. Try refreshing the page.</p>` : "";
     main.innerHTML = alert + renderView[name](params);
+    const mapFrame = main.querySelector(".scratch-map-frame");
+    mapFrame?.addEventListener("load", () => mapFrame.contentDocument?.addEventListener("keydown", handleTerminalShortcut));
     for (const link of navLinks) {
       if (link.dataset.view === name) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
     document.title = name === "overview" ? "Life Terminal | Sanket Sanath" : `${main.querySelector("h1").textContent} | Life Terminal`;
 
-    const placeHeading = name === "travel" && params.get("section") === "places" ? main.querySelector("#places h2") : null;
-    const target = main.querySelector(".record-highlight") ?? placeHeading;
+    const section = document.getElementById(params.get("section") ?? "");
+    const target = main.querySelector(".record-highlight") ?? (main.contains(section) ? section.querySelector("h2") : null);
     if (focusControl) {
       document.getElementById(focusControl)?.focus({ preventScroll: true });
     } else if (target) {
@@ -486,7 +546,8 @@
   }
 
   main.addEventListener("change", event => {
-    const { filter: name } = event.target.dataset;
+    const { filter: name, series } = event.target.dataset;
+    if (series) updateRoute({ [series]: event.target.checked ? "" : "off" }, event.target.id);
     if (name) updateRoute({ [name]: event.target.value }, event.target.id);
   });
 
@@ -495,8 +556,46 @@
     if (button) updateRoute({ sort: button.dataset.sort, direction: button.dataset.direction }, button.id);
   });
 
+  const commands = [
+    ...[["Overview", "overview", "dashboard"], ["Reading", "reading", "reading tab"], ["Travel", "travel", "travel tab"],
+      ["Timeline", "timeline", "activity history"]].map(([title, route, aliases]) => ({ title, route, aliases, context: "Terminal tab" })),
+    ...readingViews.map(([view, title]) => ({ title, route: "reading", values: { view }, context: "Reading" })),
+    ...travelViews.map(([view, title]) => ({ title, route: "travel", values: { view }, context: "Travel",
+      aliases: { passport: "countries flags", map: "exploration map", themes: "thematic lists" }[view] })),
+    ...travelThemes.map(theme => ({ title: theme.name, route: "travel", values: { view: "themes", theme: theme.key }, context: "Theme lists" })),
+    ...[
+      ["Activity by year", "overview", "", "activity-by-year", "Overview"],
+      ["Recent activity", "overview", "", "recent-activity", "Overview"],
+      ["Reading records", "reading", "books", "reading-records", "Reading · Books"],
+      ["Books by year", "reading", "charts", "books-by-year", "Reading · Charts"],
+      ["Books by genre", "reading", "charts", "books-by-genre", "Reading · Charts"],
+      ["Books by language", "reading", "charts", "books-by-language", "Reading · Charts"],
+      ["Places and areas by region", "travel", "places", "regions", "Travel · Places"],
+      ["Visited countries", "travel", "passport", "visited-countries", "Travel · Passport"],
+      ["Next on the list", "travel", "passport", "upcoming-countries", "Travel · Passport"],
+    ].map(([title, route, view, section, context]) => ({ title, route, values: { view, section }, context })),
+  ].map(command => ({ ...command, url: hrefFor(command.route, command.values),
+    text: [command.title, command.context, command.aliases].filter(Boolean).join(" ").toLowerCase() }));
+
+  function drawCommands(query) {
+    const terms = query.split(/\s+/).filter(Boolean);
+    const rank = title => title === query ? 0 : title.startsWith(query) ? 1 : 2;
+    const matches = commands.filter(({ text }) => terms.every(term => text.includes(term)))
+      .sort((a, b) => rank(a.title.toLowerCase()) - rank(b.title.toLowerCase()));
+    searchStatus.textContent = matches.length ? "Navigation commands" : "No matching destinations.";
+    searchResults.innerHTML = matches.map(command => `<li><a class="activity-row" href="${command.url}">
+      <span class="activity-name">${escapeHtml(command.title)}<span class="activity-meta">${escapeHtml(command.context)}</span></span>
+      <span class="kind" aria-hidden="true">Go to ↗</span>
+    </a></li>`).join("");
+  }
+
   function drawSearch() {
-    const terms = searchInput.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    if (query.startsWith("/")) {
+      drawCommands(query.replace(/^\/+/, "").trim());
+      return;
+    }
+    const terms = query.split(/\s+/).filter(Boolean);
     const results = terms.length ? searchIndex.filter(({ text }) => terms.every(term => text.includes(term))) : searchIndex;
     const visible = results.slice(0, terms.length ? 16 : 6);
     searchStatus.textContent = terms.length
@@ -510,23 +609,24 @@
     </li>`).join("");
   }
 
-  function openSearch() {
+  function openSearch(query = "") {
     if (searchDialog.open) return;
-    searchInput.value = "";
+    searchInput.value = query;
     drawSearch();
     searchDialog.showModal();
     searchInput.focus();
+    searchInput.setSelectionRange(query.length, query.length);
   }
 
   function openSearchResult(link) {
     const sameRoute = location.hash === link.hash;
     searchDialog.close();
-    if (sameRoute) render();
+    if (sameRoute) render({ focusHeading: true });
     else location.hash = link.hash;
   }
 
   searchButton.disabled = false;
-  searchButton.addEventListener("click", openSearch);
+  searchButton.addEventListener("click", () => openSearch());
   searchInput.addEventListener("input", drawSearch);
   searchResults.addEventListener("click", event => {
     const link = event.target.closest("a");
@@ -536,6 +636,11 @@
   });
 
   searchDialog.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      searchDialog.close();
+      return;
+    }
     const links = [...searchResults.querySelectorAll("a")];
     if (!links.length) return;
     if (event.key === "Enter" && event.target === searchInput) {
@@ -553,18 +658,40 @@
     else (links[index + 1] ?? links[index]).focus();
   });
 
-  document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
+  function handleTerminalShortcut(event) {
+    const target = event.target;
+    if (event.defaultPrevented || event.isComposing || typeof target?.closest !== "function") return;
+    const activeDialog = target.closest("dialog[open]");
+    if (activeDialog && activeDialog !== searchDialog) return;
+    const key = event.key.toLowerCase();
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "k") {
       event.preventDefault();
       openSearch();
+      return;
     }
-    if (searchDialog.open || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.target.matches("input, textarea, [contenteditable]")) return;
-    const match = /^Digit([1-4])$/.exec(event.code);
-    if (!match) return;
+    if (searchDialog.open || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (target.isContentEditable || target.matches("input, textarea, select")) return;
+    if (event.altKey) {
+      const match = /^Digit([1-4])$/.exec(event.code);
+      if (!match) return;
+      event.preventDefault();
+      location.hash = hrefFor(views[Number(match[1]) - 1]);
+      return;
+    }
+    if (event.repeat) return;
+    if (key === "/") {
+      event.preventDefault();
+      openSearch("/");
+      return;
+    }
+    const subview = [...main.querySelectorAll("[data-subview-key]")].find(link => link.dataset.subviewKey === key);
+    if (!subview) return;
     event.preventDefault();
-    location.hash = hrefFor(views[Number(match[1]) - 1]);
-  });
+    if (subview.hash !== location.hash) location.hash = subview.hash;
+    else subview.focus();
+  }
+
+  document.addEventListener("keydown", handleTerminalShortcut);
 
   document.querySelector(".skip-link").addEventListener("click", event => {
     event.preventDefault();

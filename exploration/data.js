@@ -249,6 +249,18 @@ const TRIPS = [
         route: ["Mumbai"],
         story: ""
     },
+    {
+        title: "Munsiyari",
+        label: "Uttarakhand",
+        date: "2026-10",
+        route: ["Pithoragarh", "Munsiyari"],
+    },
+    {
+        title: "Rishikesh",
+        label: "Uttarakhand",
+        date: "2026-10",
+        route: ["Rishikesh"],
+    },
 ];
 
 /**

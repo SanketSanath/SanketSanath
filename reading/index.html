@@ -14,13 +14,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="reading.css">
+    <script defer src="../css_n_js/js/site-keyboard.js"></script>
     <script defer src="books-data.js"></script>
     <script defer src="reading.js"></script>
 </head>
 <body>
     <a class="reading-skip" href="#reading-main">Skip to reading log</a>
-    <nav class="navbar navbar-expand-md navbar-dark bg-nav-col fixed-left justify-content-md-center reading-nav" aria-label="Portfolio">
-        <a class="navbar-brand" href="../index.html">
+    <nav class="navbar navbar-expand-md navbar-dark bg-nav-col fixed-left justify-content-md-center portfolio-nav reading-nav" aria-label="Portfolio">
+        <a class="navbar-brand" href="../">
             <img width="30" height="30" src="../images/base2withcolor.svg" alt=""> Sanket Sanath
         </a>
         <button class="navbar-toggler" type="button" aria-controls="reading-navigation" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,18 +29,10 @@
         </button>
         <div class="collapse navbar-collapse" id="reading-navigation">
             <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="../index.html"><i class="fas fa-home" aria-hidden="true"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://chaurahasite.wordpress.com/"><i class="fas fa-blog" aria-hidden="true"></i> Blog</a></li>
-                <li class="nav-item"><a class="nav-link" href="../books.html"><i class="fas fa-book-open" aria-hidden="true"></i> Books</a></li>
-                <li class="nav-item active"><a class="nav-link" href="index.html" aria-current="page"><i class="fas fa-bookmark" aria-hidden="true"></i> Reading</a></li>
-                <li class="nav-item"><a class="nav-link" href="../exploration/index.html"><i class="fas fa-compass" aria-hidden="true"></i> Exploration</a></li>
-                <li class="nav-item">
-                    <div id="smprofiles">
-                        <a href="https://www.linkedin.com/in/sanketsanath" aria-label="LinkedIn"><i class="fab fa-linkedin-in dedh" aria-hidden="true"></i></a>
-                        <a href="https://github.com/SanketSanath" aria-label="GitHub"><i class="fab fa-github dedh" aria-hidden="true"></i></a>
-                        <a href="mailto:sanathsanket@gmail.com" aria-label="Email"><i class="fas fa-envelope dedh" aria-hidden="true"></i></a>
-                    </div>
-                </li>
+                <li class="nav-item"><a class="nav-link" href="../"><i class="fas fa-home" aria-hidden="true"></i> Home</a></li>
+                <li class="nav-item active"><a class="nav-link" href="./" aria-current="page"><i class="fas fa-bookmark" aria-hidden="true"></i> Reading</a></li>
+                <li class="nav-item"><a class="nav-link" href="../exploration/"><i class="fas fa-compass" aria-hidden="true"></i> Exploration</a></li>
+                <li class="nav-item"><a class="nav-link" href="../terminal/"><i class="fas fa-terminal" aria-hidden="true"></i> Terminal</a></li>
             </ul>
         </div>
     </nav>
@@ -51,8 +44,8 @@
                 <hr class="reading-divider">
             </div>
             <nav class="reading-views" aria-label="Reading views">
-                <a href="#list" data-view="list" aria-current="page">Book list</a>
-                <a href="#charts" data-view="charts">Charts</a>
+                <a href="#list" data-view="list" aria-current="page" data-keyboard-shortcut="b" aria-keyshortcuts="B">Book list <kbd aria-hidden="true">B</kbd></a>
+                <a href="#charts" data-view="charts" data-keyboard-shortcut="c" aria-keyshortcuts="C">Charts <kbd aria-hidden="true">C</kbd></a>
             </nav>
         </header>
 
@@ -67,7 +60,7 @@
             <div class="reading-toolbar">
                 <div class="reading-search">
                     <i class="fas fa-search" aria-hidden="true"></i>
-                    <input id="search-input" type="search" placeholder="Search title or author…" aria-label="Search by title or author" autocomplete="off">
+                    <input id="search-input" type="search" placeholder="Search title or author…" aria-label="Search by title or author" data-keyboard-shortcut="/" aria-keyshortcuts="/ Meta+K Control+K" autocomplete="off">
                 </div>
                 <div class="reading-group" id="reading-group" role="group" aria-label="Group by">
                     <button class="reading-group-button" type="button" data-group="" aria-pressed="true">All</button>

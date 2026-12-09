@@ -23,7 +23,7 @@ function travelVisitGroups(entries) {
   return { all: [...groups.visited, ...groups.partial, ...groups.pending], ...groups };
 }
 
-function renderTravelChecklist(theme, rows, status, selectedId = null) {
+function renderTravelChecklist(theme, rows, status, { selectedId = null, linkSources = true } = {}) {
   if (!rows.length) {
     const label = status === "all" ? "" : `${TRAVEL_VISIT_LABELS[status].toLowerCase()} `;
     return `<p class="theme-empty">No ${label}entries for this theme.</p>`;
@@ -40,7 +40,7 @@ function renderTravelChecklist(theme, rows, status, selectedId = null) {
   };
   const records = rows.map(entry => {
     const selected = entry.id && selectedId === entry.id;
-    const title = entry.url ? `<a class="theme-source" href="${html(entry.url)}" target="_blank" rel="noopener">
+    const title = linkSources && entry.url ? `<a class="theme-source" href="${html(entry.url)}" target="_blank" rel="noopener">
       ${html(entry.name)}&nbsp;<span aria-hidden="true">↗</span></a>` : html(entry.name);
     const components = entry.components?.length ? `<details class="theme-components"${selected ? " open" : ""}>
       <summary>${entry.components.filter(component => travelVisitStatus(component) === "visited").length} / ${entry.components.length} visited</summary>

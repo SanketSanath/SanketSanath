@@ -24,7 +24,6 @@ body {
 
 .reading-nav { text-align: center; }
 .reading-nav .navbar-brand { margin-right: 0; }
-.reading-nav :focus-visible { outline: 2px solid #95c1e8; outline-offset: 1px; }
 
 .reading-skip {
     position: fixed;
@@ -90,6 +89,15 @@ body {
     background: var(--reading-blue-soft);
 }
 .reading-views a[aria-current] { border-color: #bad6ed; }
+
+.reading-views kbd {
+    margin-inline-start: 3px;
+    padding: 1px 4px;
+    border: 1px solid #bad6ed;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--reading-blue);
+}
 
 .reading-stats {
     display: grid;
@@ -303,7 +311,7 @@ body {
 @media (max-width: 767px) {
     body { padding-top: 56px; }
     .reading-main { padding: 23px 16px 35px; }
-    .reading-header { margin-bottom: 14px; gap: 8px; }
+    .reading-header { flex-wrap: wrap; margin-bottom: 14px; gap: 8px; }
     .reading-header h1 { font-size: 1.75rem; }
 }
 
