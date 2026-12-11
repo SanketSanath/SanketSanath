@@ -109,6 +109,13 @@ const TRAVEL_THEMES = {
     hasRouteMetrics: true,
     entries: [
       {
+        name: "Vaishno Devi", region: "Reasi, Jammu and Kashmir", visited: true,
+        distanceKm: 13, trailhead: "Katra", startAltitudeM: 762, altitudeM: 1585,
+        // The Shrine Board lists Katra at 2,500 ft and Bhawan at 5,200 ft.
+        note: "Visited during the Jammu Region trip in September 2024.",
+        url: "https://maavaishnodevi.org/blog/distancealtitudetemperature",
+      },
+      {
         name: "Har Ki Dun", region: "Uttarakhand", visited: false,
         distanceKm: 25, trailhead: "Taluka", startAltitudeM: 2100, altitudeM: 3566,
         // The itinerary lists 14 km to Seema and 11 km onward. The operator's route notes give Taluka's elevation.
@@ -121,7 +128,7 @@ const TRAVEL_THEMES = {
         url: "https://www.uttarakhandtourism.gov.in/destination/gangotri",
       },
       {
-        name: "Naina Peak", region: "Uttarakhand", visited: false,
+        name: "Naina Peak", region: "Nainital, Uttarakhand", visited: true,
         distanceKm: 6, trailhead: "Nainital", startAltitudeM: 1938, altitudeM: 2611,
         // Town elevation: https://udd.uk.gov.in/files/CDP_NITL.PDF
         url: "https://nainital.nic.in/tourist-place/naina-peak-or-china-peak/",

@@ -637,6 +637,8 @@
             color: #fff;
             padding: 6px 12px;
             border-radius: 5px;
+            width: max-content;
+            max-width: min(260px, calc(100vw - 16px));
             font-size: 13px;
             pointer-events: none;
             display: none;
@@ -921,6 +923,9 @@
                 const [x, y] = projection([place.lng, place.lat]);
                 return {
                     ...place,
+                    visitLabels: (place.visitDates ?? []).map(parseTravelDate).filter(Boolean)
+                        .sort((a, b) => b.sortValue - a.sortValue)
+                        .map(date => [date.day, formatMonth(date), date.year].filter(Boolean).join(" ")),
                     kind: "place",
                     x: x - scratchSize / 2,
                     y: y - scratchSize / 2,
@@ -1014,10 +1019,15 @@
             };
             const showLocationTooltip = (event, location) => {
                 if (!stateViewReady || !mapRevealReady || locationShape(location) !== activeMapShape) return;
+                const visits = location.visitLabels?.length
+                    ? `<br>Visits: ${location.visitLabels.map(escapeHtml).join(" · ")}` : "";
                 tooltip.style("display", "block")
-                    .html(`<strong>${escapeHtml(location.name)}</strong><br>${escapeHtml(location.state)}`)
-                    .style("left", `${event.clientX + 14}px`)
-                    .style("top", `${event.clientY - 34}px`);
+                    .html(`<strong>${escapeHtml(location.name)}</strong><br>${escapeHtml(location.state)}${visits}`);
+                const { offsetWidth, offsetHeight } = tooltip.node();
+                const left = Math.min(event.clientX + 14, window.innerWidth - offsetWidth - 8);
+                const top = Math.min(event.clientY - 34, window.innerHeight - offsetHeight - 8);
+                tooltip.style("left", `${Math.max(8, left)}px`)
+                    .style("top", `${Math.max(8, top)}px`);
             };
             const coverPadding = Math.max(W, H) * 10;
             const coverPath = `M${-coverPadding},${-coverPadding}H${W + coverPadding}V${H + coverPadding}H${-coverPadding}Z`;
@@ -1247,13 +1257,18 @@
             })[char]);
         }
 
-        function parseMonth(value) {
-            const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+        function parseTravelDate(value) {
+            const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-(\d{2}))?$/.exec(value ?? "");
             if (!match) return null;
+            const [, year, month, day] = match;
+            const iso = `${year}-${month}-${day ?? "01"}`;
+            const date = new Date(`${iso}T00:00:00Z`);
+            if (!Number.isFinite(date.getTime()) || !date.toISOString().startsWith(iso)) return null;
             return {
-                year: Number(match[1]),
-                month: Number(match[2]),
-                sortValue: Number(match[1]) * 12 + Number(match[2])
+                year: Number(year),
+                month: Number(month),
+                day: day ? Number(day) : null,
+                sortValue: Number(`${year}${month}${day ?? "00"}`),
             };
         }
 
@@ -1267,7 +1282,7 @@
             const sectionToggle = document.getElementById("timeline-section-toggle");
             const datedTrips = TRIPS.map((trip, index) => ({
                 ...trip,
-                dateInfo: parseMonth(trip.date),
+                dateInfo: parseTravelDate(trip.date),
                 panelId: `timeline-story-${index}`
             }))
                 .filter(trip => trip.dateInfo && trip.title)
@@ -1481,7 +1496,7 @@
             const log = document.getElementById("exploration-log");
             const charts = document.getElementById("exploration-charts");
             const viewLinks = document.querySelectorAll(".exploration-views a");
-            renderExplorationCharts(charts, parseMonth, escapeHtml);
+            renderExplorationCharts(charts, parseTravelDate, formatMonth, escapeHtml);
 
             function updateView() {
                 const hash = location.hash;

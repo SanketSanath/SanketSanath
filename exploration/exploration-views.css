@@ -19,14 +19,21 @@
 .expl-chart-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "years regions" "themes regions";
-    grid-template-rows: auto 1fr;
+    grid-template-areas: "toggle toggle" "years months" "regions themes";
     align-items: start;
     gap: 14px;
     padding: 22px 40px 48px;
 }
+.expl-chart-toggle { grid-area: toggle; display: flex; justify-self: start; gap: 4px; margin: 0; padding: 3px; border: 1px solid #dedfe1; border-radius: 8px; background: #fff; }
+.expl-chart-toggle label { margin: 0; cursor: pointer; }
+.expl-chart-toggle span { display: block; padding: 6px 12px; border: 1px solid transparent; border-radius: 5px; color: #555d63; font: 500 13px/1.25 "Work Sans", sans-serif; }
+.expl-chart-toggle input:checked + span { border-color: #bad6ed; background: #edf5fc; color: #236aa9; }
+.expl-chart-toggle input:focus-visible + span, .expl-chart-heading select:focus-visible { outline: 2px solid #236aa9; outline-offset: 2px; }
 .expl-chart-card { min-width: 0; padding: 16px; border: 1px solid #dedfe1; border-radius: 10px; background: #fff; font: 13px/1.4 "Work Sans", sans-serif; }
 .expl-chart-card h2 { margin: 0 0 12px; font-size: 16px; }
+.expl-chart-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-bottom: 12px; }
+.expl-chart-heading h2, .expl-chart-heading label { margin: 0; }
+.expl-chart-heading select { margin-left: 4px; padding: 3px 5px; border: 1px solid #d2d9de; border-radius: 5px; background: #fff; color: inherit; }
 .expl-chart-card p { margin: 0; color: #555d63; }
 .expl-chart-card .expl-chart-note { margin-top: 12px; }
 .expl-chart-bars, .expl-chart-progress { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
@@ -36,6 +43,7 @@
 .expl-chart-track { display: flex; overflow: hidden; height: 7px; border-radius: 3px; background: #e9eff3; }
 .expl-chart-track > span { height: 100%; background: #4289c4; }
 .expl-chart-years { grid-area: years; }
+.expl-chart-months { grid-area: months; }
 .expl-chart-regions { grid-area: regions; }
 .expl-chart-themes { grid-area: themes; }
 .expl-chart-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
@@ -53,5 +61,5 @@
 
 @media (max-width: 640px) {
     .expl-chart-grid, .expl-chart-progress { grid-template-columns: minmax(0, 1fr); }
-    .expl-chart-grid { grid-template-areas: "years" "regions" "themes"; grid-template-rows: auto; }
+    .expl-chart-grid { grid-template-areas: "toggle" "years" "months" "regions" "themes"; }
 }

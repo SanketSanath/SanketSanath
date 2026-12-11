@@ -458,13 +458,17 @@
     const selectedRecord = params.get("record");
     const region = params.get("region") ?? "";
     const filteredPlaces = locations.filter(place => !region || place.state === region);
-    const placeRows = filteredPlaces.map(place => `<tr ${recordAttributes(place, selectedRecord)}>
-      <td>${escapeHtml(place.title)}</td><td>${escapeHtml(place.state)}</td><td>${place.type}</td>
-    </tr>`).join("");
+    const placeRows = filteredPlaces.map(place => {
+      const dates = (place.visitDates ?? []).map(parseDate).filter(Boolean).sort((a, b) => b.key.localeCompare(a.key));
+      return `<tr ${recordAttributes(place, selectedRecord)}>
+        <td>${escapeHtml(place.title)}</td><td>${escapeHtml(place.state)}</td><td>${place.type}</td>
+        <td class="date-cell visit-dates">${dates.length ? dates.map(timeLabel).join("") : timeLabel(null)}</td>
+      </tr>`;
+    }).join("");
 
     return `<div class="panel-grid travel-grid">
           ${panel("Places and areas", placeRows ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Places and areas table">
-            <table aria-label="Places and areas"><thead><tr><th scope="col">Location</th><th scope="col">Region</th><th scope="col">Type</th></tr></thead><tbody>${placeRows}</tbody></table>
+            <table aria-label="Places and areas"><thead><tr><th scope="col">Location</th><th scope="col">Region</th><th scope="col">Type</th><th scope="col">Visit dates</th></tr></thead><tbody>${placeRows}</tbody></table>
           </div>` : empty("No places or areas match this region."), {
             meta: filter("region", "Region", region, regionOptions, "All regions"),
             className: "travel-place-panel",

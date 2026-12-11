@@ -9,6 +9,8 @@
  *   state {string} State or country
  *   lat   {number} Latitude
  *   lng   {number} Longitude
+ *   visitDates {string[]} Optional dates, one per visit, in YYYY-MM or YYYY-MM-DD format
+ *                        depending on the precision recorded in the travel log.
  *
  * VISITED_AREAS entry:
  *   name   {string} Short label shown when the revealed area is hovered
@@ -28,12 +30,12 @@
  */
 
 const VISITED_PLACES = [
-    { name: "Bhimavaram", state: "Andhra Pradesh", lat: 16.53, lng: 81.50 },
+    { name: "Bhimavaram", state: "Andhra Pradesh", lat: 16.53, lng: 81.50, visitDates: ["2019-03"] },
 //    { name: "Araria", state: "Bihar", lat: 26.15, lng: 87.45 },
     { name: "Bhagalpur", state: "Bihar", lat: 25.25, lng: 87.00 },
     { name: "Darbhanga", state: "Bihar", lat: 26.15, lng: 85.90 },
 //    { name: "Madhepura", state: "Bihar", lat: 25.92, lng: 87.00 },
-    { name: "Rajgir", state: "Bihar", lat: 25.00, lng: 85.40 },
+    { name: "Rajgir", state: "Bihar", lat: 25.00, lng: 85.40, visitDates: ["2018-09"] },
     { name: "Patna", state: "Bihar", lat: 25.60, lng: 85.15 },
 //    { name: "Saharsa", state: "Bihar", lat: 25.88, lng: 86.60 },
     { name: "Siwan", state: "Bihar", lat: 26.22, lng: 84.36 },
@@ -41,49 +43,49 @@ const VISITED_PLACES = [
 //    { name: "Home", state: "Bihar", lat: 26.41, lng: 87.02 },
 
 //    { name: "Delhi", state: "Delhi", lat: 28.65, lng: 77.23 },
-    { name: "Goa", state: "Goa", lat: 15.25, lng: 73.90 },
+    { name: "Goa", state: "Goa", lat: 15.25, lng: 73.90, visitDates: ["2023-11"] },
 //    { name: "Gurugram", state: "Haryana", lat: 28.46, lng: 77.03 },
-    { name: "Shimla", state: "Himachal Pradesh", lat: 31.10, lng: 77.17 },
-    { name: "Jammu", state: "Jammu and Kashmir", lat: 32.73, lng: 74.87 },
-    { name: "Udhampur", state: "Jammu and Kashmir", lat: 32.92, lng: 75.14 },
-    { name: "Bangalore", state: "Karnataka", lat: 12.97, lng: 77.59 },
-    { name: "Mumbai", state: "Maharashtra", lat: 19.08, lng: 72.88 },
+    { name: "Shimla", state: "Himachal Pradesh", lat: 31.10, lng: 77.17, visitDates: ["2023-06"] },
+    { name: "Jammu", state: "Jammu and Kashmir", lat: 32.73, lng: 74.87, visitDates: ["2024-09"] },
+    { name: "Udhampur", state: "Jammu and Kashmir", lat: 32.92, lng: 75.14, visitDates: ["2024-09"] },
+    { name: "Bangalore", state: "Karnataka", lat: 12.97, lng: 77.59, visitDates: ["2020-01"] },
+    { name: "Mumbai", state: "Maharashtra", lat: 19.08, lng: 72.88, visitDates: ["2025-01"] },
     { name: "Shirdi", state: "Maharashtra", lat: 19.76, lng: 74.46 },
-    { name: "Konark", state: "Odisha", lat: 19.89, lng: 86.08 },
-    { name: "Puri", state: "Odisha", lat: 19.81, lng: 85.83 },
-    { name: "Tijara", state: "Rajasthan", lat: 27.95, lng: 76.81 },
-    { name: "Alwar", state: "Rajasthan", lat: 27.56, lng: 76.62 },
-    { name: "Jodhpur", state: "Rajasthan", lat: 26.30, lng: 73.02 },
-    { name: "Bhangarh", state: "Rajasthan", lat: 27.09, lng: 76.29 },
-    { name: "Chittorgarh", state: "Rajasthan", lat: 24.88, lng: 74.64 },
-    { name: "Kumbhalgarh", state: "Rajasthan", lat: 25.15, lng: 73.58 },
-    { name: "Udaipur", state: "Rajasthan", lat: 24.58, lng: 73.68 },
+    { name: "Konark", state: "Odisha", lat: 19.89, lng: 86.08, visitDates: ["2018-04"] },
+    { name: "Puri", state: "Odisha", lat: 19.81, lng: 85.83, visitDates: ["2018-04"] },
+    { name: "Tijara", state: "Rajasthan", lat: 27.95, lng: 76.81, visitDates: ["2025-07"] },
+    { name: "Alwar", state: "Rajasthan", lat: 27.56, lng: 76.62, visitDates: ["2025-07"] },
+    { name: "Jodhpur", state: "Rajasthan", lat: 26.30, lng: 73.02, visitDates: ["2024-01"] },
+    { name: "Bhangarh", state: "Rajasthan", lat: 27.09, lng: 76.29, visitDates: ["2025-07"] },
+    { name: "Chittorgarh", state: "Rajasthan", lat: 24.88, lng: 74.64, visitDates: ["2026-08"] },
+    { name: "Kumbhalgarh", state: "Rajasthan", lat: 25.15, lng: 73.58, visitDates: ["2026-08"] },
+    { name: "Udaipur", state: "Rajasthan", lat: 24.58, lng: 73.68, visitDates: ["2026-08"] },
     { name: "Haldighati Mountain", state: "Rajasthan", lat: 24.892869, lng: 73.7024123 },
     { name: "Chennai", state: "Tamil Nadu", lat: 13.08, lng: 80.27 },
 
-    { name: "Chakrata", state: "Uttarakhand", lat: 30.70, lng: 77.86 },
-    { name: "Ramnagar (Jim Corbett)", state: "Uttarakhand", lat: 29.41, lng: 79.13 },
-    { name: "Rishikesh", state: "Uttarakhand", lat: 30.08, lng: 78.22 },
-    { name: "Nainital", state: "Uttarakhand", lat: 29.39, lng: 79.45 },
+    { name: "Chakrata", state: "Uttarakhand", lat: 30.70, lng: 77.86, visitDates: ["2025-11"] },
+    { name: "Ramnagar (Jim Corbett)", state: "Uttarakhand", lat: 29.41, lng: 79.13, visitDates: ["2025-09"] },
+    { name: "Rishikesh", state: "Uttarakhand", lat: 30.08, lng: 78.22, visitDates: ["2025-10", "2026-10"] },
+    { name: "Nainital", state: "Uttarakhand", lat: 29.39, lng: 79.45, visitDates: ["2025-09"] },
     { name: "Bhimtal", state: "Uttarakhand", lat: 29.35, lng: 79.556 },
-    { name: "Pithoragarh", state: "Uttarakhand", lat: 29.5904843, lng: 80.2102588 },
-    { name: "Munsyari", state: "Uttarakhand", lat: 30.0702815, lng: 80.2265238 },
-    { name: "Devprayag", state: "Uttarakhand", lat: 30.1458785, lng: 78.5953224 },
+    { name: "Pithoragarh", state: "Uttarakhand", lat: 29.5904843, lng: 80.2102588, visitDates: ["2026-10"] },
+    { name: "Munsyari", state: "Uttarakhand", lat: 30.0702815, lng: 80.2265238, visitDates: ["2026-10"] },
+    { name: "Devprayag", state: "Uttarakhand", lat: 30.1458785, lng: 78.5953224, visitDates: ["2025-10"] },
 
-    { name: "Agra", state: "Uttar Pradesh", lat: 27.18, lng: 78.01 },
+    { name: "Agra", state: "Uttar Pradesh", lat: 27.18, lng: 78.01, visitDates: ["2024-03"] },
     { name: "Brijghat", state: "Uttar Pradesh", lat: 28.76, lng: 78.14 },
-    { name: "Mathura", state: "Uttar Pradesh", lat: 27.49, lng: 77.67 },
+    { name: "Mathura", state: "Uttar Pradesh", lat: 27.49, lng: 77.67, visitDates: ["2024-03"] },
     { name: "Meerut", state: "Uttar Pradesh", lat: 28.98, lng: 77.71 },
-    { name: "Varanasi", state: "Uttar Pradesh", lat: 25.32, lng: 83.00 },
+    { name: "Varanasi", state: "Uttar Pradesh", lat: 25.32, lng: 83.00, visitDates: ["2023-12"] },
 
-    { name: "Darjiling", state: "West Bengal", lat: 27.04, lng: 88.26 },
-    { name: "Mirik", state: "West Bengal", lat: 26.89, lng: 88.18 },
+    { name: "Darjiling", state: "West Bengal", lat: 27.04, lng: 88.26, visitDates: ["2024-11"] },
+    { name: "Mirik", state: "West Bengal", lat: 26.89, lng: 88.18, visitDates: ["2026-01"] },
     { name: "Kolkata", state: "West Bengal", lat: 22.57, lng: 88.36 },
 
     { name: "Itahari", state: "Nepal", lat: 26.66, lng: 87.27 },
-    { name: "Kanyam", state: "Nepal", lat: 26.86, lng: 88.08 },
+    { name: "Kanyam", state: "Nepal", lat: 26.86, lng: 88.08, visitDates: ["2026-01"] },
 //    { name: "Shree Antu", state: "Nepal", lat: 26.87, lng: 88.14 },
-    { name: "Janakpur", state: "Nepal", lat: 26.75, lng: 85.85 },
+    { name: "Janakpur", state: "Nepal", lat: 26.75, lng: 85.85, visitDates: ["2026-02"] },
     { name: "Biratnagar", state: "Nepal", lat: 26.50, lng: 87.28 }
 ];
 

@@ -191,6 +191,7 @@ td:first-child { font-weight: 650; }
 .sort-arrow { margin-left: 2px; }
 .reading-table { min-width: 670px; }
 .date-cell, .rating { white-space: nowrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.visit-dates time { display: block; }
 .rating { color: var(--amber); text-align: right; }
 .rating-heading { text-align: right; }
 .missing { color: var(--muted); }
