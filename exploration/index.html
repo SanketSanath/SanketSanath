@@ -300,20 +300,16 @@
             display: none;
         }
 
-        .map-embed body { margin: 0; padding: 0; color: #dbe7dc; background: #111612; }
+        .map-embed body { margin: 0; padding: 0; background: #f1f6fa; }
         .map-embed .page-wrapper, .map-embed #scratch-map { margin: 0; padding: 0; }
         .map-embed #map-svg-container {
             height: 100vh;
             min-height: 0;
             max-height: none;
             border-radius: 0;
-            background: #111612;
             transform: none;
             box-shadow: none;
         }
-        .map-embed .outside-state-fade { fill: #111612; }
-        .map-embed .map-coating-layer path { fill: #24332d; }
-        .map-embed .map-boundaries path { stroke: #526b60; }
 
         @media (max-width: 767px) {
             #map-svg-container {
@@ -1508,7 +1504,10 @@
                     if (link.hash === (showCharts ? "#charts" : "#log")) link.setAttribute("aria-current", "page");
                     else link.removeAttribute("aria-current");
                 }
-                if (!showCharts) redrawScratchMap?.();
+                if (!showCharts) {
+                    charts.querySelector("dialog[open]")?.close();
+                    redrawScratchMap?.();
+                }
                 if (wasShowingCharts && !showCharts) {
                     const section = document.getElementById(hash.slice(1));
                     if (log.contains(section)) section.scrollIntoView();
