@@ -35,7 +35,7 @@ body.flings-page { background: #f9f9f9; }
 
 .flings-filters {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
     gap: 12px;
     padding: 12px;
     border: 1px solid #dedfe1;
@@ -68,27 +68,51 @@ body.flings-page { background: #f9f9f9; }
 
 .flings-results { margin: 10px 0 0; color: #555d63; font-size: 13px; }
 
-.flings-group { margin-top: 24px; }
+.flings-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
 
-.flings-group h2 { margin: 0 0 10px; font: 700 1.25rem/1.3 "Inter", system-ui, sans-serif; }
-
-.flings-grid {
+.flings-list-heading, .fling {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
     gap: 10px;
+    border-bottom: 1px solid #dedfe1;
 }
 
-.fling {
-    padding: 14px 16px;
-    border: 1px solid #dedfe1;
-    border-radius: 8px;
-    background: #fff;
+.flings-list-heading {
+    margin-top: 16px;
+    padding-bottom: 6px;
+    color: #555d63;
+    font-size: 12px;
+    font-weight: 600;
 }
 
-.fling h3 { margin: 0; font: 600 1rem/1.35 "Inter", system-ui, sans-serif; }
-.fling p { margin: 6px 0 0; color: #555d63; font-size: 14px; }
-.fling .fling-category { margin: 0 0 5px; color: #236aa9; font-size: 12px; font-weight: 600; }
-.fling a { display: inline-block; margin-top: 6px; color: #236aa9; font-size: 13px; text-decoration: underline; }
+.flings-list-heading span:first-child { grid-column: 2; }
+.flings-list-heading span:last-child { text-align: right; }
+.fling { padding: 9px 0; }
+
+.fling-icon {
+    justify-self: center;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: #236aa9;
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.fling-title { display: grid; gap: 1px; }
+.fling-name { font: 600 14px/1.4 "Inter", system-ui, sans-serif; }
+a.fling-name { justify-self: start; color: #236aa9; text-decoration: underline; }
+.fling-meta, .fling-status { color: #555d63; font-size: 12px; }
+.fling-meta { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.fling-status { text-align: right; }
+.fling-ongoing { color: #236aa9; }
+.fling-completed { color: #286548; }
 
 @media (max-width: 767px) {
     .flings-main { padding-top: 23px; }
@@ -97,5 +121,9 @@ body.flings-page { background: #f9f9f9; }
 
 @media (max-width: 600px) {
     .flings-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .flings-filters label:first-child { grid-column: 1 / -1; }
+    .flings-list-heading, .fling { gap: 7px; }
+}
+
+@media (max-width: 440px) {
+    .flings-filters label:first-child, .flings-filters label:last-child { grid-column: 1 / -1; }
 }

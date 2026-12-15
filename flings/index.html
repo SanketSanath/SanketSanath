@@ -70,77 +70,220 @@
                 Category
                 <select id="flings-category"><option value="">All categories</option></select>
             </label>
+            <label for="flings-timeframe">
+                Timeframe
+                <select id="flings-timeframe"><option value="">All timeframes</option></select>
+            </label>
         </section>
         <p class="flings-results" id="flings-results" role="status" hidden></p>
 
-        <section class="flings-group" aria-labelledby="ongoing-flings" data-flings-status="Ongoing">
-            <h2 id="ongoing-flings">Ongoing</h2>
-            <div class="flings-grid">
-                <article class="fling">
-                    <p class="fling-category">Exploration</p>
-                    <h3>Heritage travel</h3>
-                    <p>I explore forts, architecture, and archaeological sites.</p>
-                    <a href="../exploration/index.html">Exploration log</a>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Outdoors</p>
-                    <h3>Motorcycle touring</h3>
-                    <p>I go on solo rides on a Triumph Speed 400.</p>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Reading</p>
-                    <h3>Reading and Hindi literature</h3>
-                    <p>I read Hindi fiction, mysteries, and literary fiction.</p>
-                    <a href="../reading/index.html">Reading log</a>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Puzzles</p>
-                    <h3>Rubik’s Cube</h3>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Outdoors</p>
-                    <h3>Trekking and hiking</h3>
-                    <p>One of the places I’ve hiked to is the Khaliya Top bugyal.</p>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Outdoors</p>
-                    <h3>Water and adventure sports</h3>
-                    <p>I’ve tried rafting, snorkelling, and jet skiing.</p>
-                </article>
-            </div>
-        </section>
-
-        <section class="flings-group" aria-labelledby="parked-flings" data-flings-status="Parked">
-            <h2 id="parked-flings">Parked</h2>
-            <div class="flings-grid">
-                <article class="fling">
-                    <p class="fling-category">Movement</p>
-                    <h3>Dance</h3>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Music</p>
-                    <h3>Flute</h3>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Outdoors</p>
-                    <h3>Horse riding</h3>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Outdoors</p>
-                    <h3>Inline skating</h3>
-                    <p>Inline skates are the ones I’d like to try.</p>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Collecting</p>
-                    <h3>Philately</h3>
-                    <p>I’ve been looking into heritage postmarks and stamp passports.</p>
-                </article>
-                <article class="fling">
-                    <p class="fling-category">Philosophy</p>
-                    <h3>Philosophy</h3>
-                </article>
-            </div>
-        </section>
+        <div class="flings-list-heading" aria-hidden="true">
+            <span>Interest</span>
+            <span>Status</span>
+        </div>
+        <ul class="flings-list" role="list" aria-label="Interests">
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 20V7.5h2V5h3v2.5h6V5h3v2.5h2V20H4Zm5 0v-4a3 3 0 0 1 6 0v4M7.5 11h1m7 0h1"/>
+                </svg>
+                <div class="fling-title">
+                    <a class="fling-name" href="../exploration/index.html">Heritage travel</a>
+                    <div class="fling-meta">
+                        <span class="fling-category">Exploration</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Continuous</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 6.7C9.5 4.8 6.7 4.5 3.5 5.5v13c3.2-.9 6-.6 8.5 1.2 2.5-1.8 5.3-2.1 8.5-1.2v-13c-3.2-1-6-.7-8.5 1.2v13M6.5 9.2c1.1 0 2.1.2 3 .6m5 0c.9-.4 1.9-.6 3-.6M6.5 13c1.1 0 2.1.2 3 .6m5 0c.9-.4 1.9-.6 3-.6"/>
+                </svg>
+                <div class="fling-title">
+                    <a class="fling-name" href="../reading/index.html">Hindi literature</a>
+                    <div class="fling-meta">
+                        <span class="fling-category">Reading</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Continuous</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="5.4" cy="16.7" r="3"/><circle cx="18.6" cy="16.7" r="3"/>
+                    <path d="m5.4 16.7 3.7-5.2 3.5 5.2H8.4m4.2 0 3-6.4m3 6.4-3-6.4-1.1-2.8H12m-1.1 4H8L6.7 9.7H4.4"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Motorcycle touring</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Outdoors</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Continuous</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3.5 4.6h9.7c1.3 0 2.3 1 2.3 2.3v2.4M3.5 4.6v13.8c0 1.2.9 2.2 2.2 2.2h9.8v-2.3m-12 .1c0-1.2.9-2.3 2.2-2.3h3.6m-2-7.7h4.8"/>
+                    <circle cx="15.6" cy="13.1" r="3.3"/><path d="m18 15.5 3 3"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Mystery thriller books</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Reading</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Continuous</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m12 3 8 4.7v8.6L12 21l-8-4.7V7.7L12 3Zm0 9.3 8-4.6m-8 4.6L4 7.7m8 4.6V21M8 5.4l8 4.6m-8 0 8-4.6M4 12l8 4.7 8-4.7M8 10v8.6m8-8.6v8.6"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Rubik’s Cube</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Puzzles</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Days</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2.5 19.5 9.8 6l3.8 6.6 2.1-3.8 5.8 10.7H2.5Zm5-9.3 2.3 2 2.2-2m1.6 2.4 3.8 6.9"/>
+                    <circle cx="17.5" cy="5" r="1.5"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Trekking and hiking</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Outdoors</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Continuous</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2.5 13.5c1.7 0 1.7-1.4 3.2-1.4s1.5 1.4 3.1 1.4 1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.1-1.4 1.6 1.4 3.2 1.4m-19 4.8c1.7 0 1.7-1.4 3.2-1.4s1.5 1.4 3.1 1.4 1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.1-1.4 1.6 1.4 3.2 1.4M8 8.9l6.1-4.2 1.6 1.6-4.1 3.4"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Water and adventure sports</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Outdoors</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Continuous</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-ongoing">Ongoing</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M9.4 3.4 3 5.8l4.8 12.6 2-.7m2.1-11.6 9.1 2.8-3.8 12.4-9.1-2.8 3.8-12.4Z"/><path d="m14.9 10.9 1.6 3.1-2.9 1.9-1.6-3.1 2.9-1.9Z"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Card shuffling</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Skills</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Months</span></span>
+                    </div>
+                </div>
+                <span class="fling-status">Parked</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="14.8" cy="5.1" r="1.8"/><path d="m4 6.6 3.4 3 4.4-.5 3 4.2 4.9.7M12 9.2l-2 5.6 3.8 2.1 2 4m-5.8-6.1L7 18.7l-3.3.7"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Dance</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Movement</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Months</span></span>
+                    </div>
+                </div>
+                <span class="fling-status">Parked</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3.4 17.7 17.7 3.4l2.9 2.9L6.3 20.6zM5.3 15.8l2.9 2.9m7.6-13.4 2.9 2.9"/>
+                    <path d="m10 14 .2-.2m2-2 .2-.2m2-2 .2-.2"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Flute</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Music</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Years</span></span>
+                    </div>
+                </div>
+                <span class="fling-status">Parked</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6 20v-3.4c0-2.6 1.2-4.7 3.2-6.4l1.4-4.7 2.4 2.2 2.7-.5 1.5-2.7 1.1 4.2 3 3.7-1.6 2.3-4.2-1.6-3.1 2.6V20H6Zm10-9.7h.1"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Horse riding</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Outdoors</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Years</span></span>
+                    </div>
+                </div>
+                <span class="fling-status">Parked</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4.1 14.7 5.7 5h5.1l.9 4.7c.2.9.8 1.6 1.6 1.9l4.5 1.6c.8.3 1.2.8 1.2 1.6V16H4.8a.9.9 0 0 1-.7-1.3ZM5.5 8h5.8m-6.1 2.7h6.8M5 17.5h14"/>
+                    <circle cx="6.5" cy="19.2" r="1.5"/><circle cx="12" cy="19.2" r="1.5"/><circle cx="17.5" cy="19.2" r="1.5"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Inline skating</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Outdoors</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Months</span></span>
+                    </div>
+                </div>
+                <span class="fling-status">Parked</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 6.2h16v10.4h-8.5l-3.7 3.2v-3.2H4V6.2Z"/><path d="M8 11.4h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.3"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Philosophy</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Reading</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Years</span></span>
+                    </div>
+                </div>
+                <span class="fling-status">Parked</span>
+            </li>
+            <li class="fling">
+                <svg class="fling-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m3.5 5.7 14.8 6.5M5.4 2.9l13.7 7.5M4 14h16c-.8 3.8-3.6 6.2-8 6.2S4.8 17.8 4 14Zm5.6 6.2h4.8"/>
+                </svg>
+                <div class="fling-title">
+                    <span class="fling-name">Using Chopsticks</span>
+                    <div class="fling-meta">
+                        <span class="fling-category">Skills</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="fling-timeframe"><span class="sr-only">Timeframe </span><span class="fling-timeframe-value">Days</span></span>
+                    </div>
+                </div>
+                <span class="fling-status fling-completed">Completed</span>
+            </li>
+        </ul>
     </main>
 </body>
 </html>
