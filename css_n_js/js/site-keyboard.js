@@ -1,32 +1,13 @@
 (() => {
     "use strict";
 
-    const portfolioNav = document.querySelector(".portfolio-nav");
-    if (portfolioNav) {
-        const toggle = portfolioNav.querySelector(".navbar-toggler");
-        const menu = document.getElementById(toggle.getAttribute("aria-controls"));
-
-        toggle.addEventListener("click", () => {
-            toggle.setAttribute("aria-expanded", String(menu.classList.toggle("show")));
-        });
-
-        portfolioNav.addEventListener("keydown", event => {
-            if (event.key !== "Escape" || !menu.classList.contains("show") || !toggle.getClientRects().length) return;
-            event.preventDefault();
-            menu.classList.remove("show");
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.focus();
-        });
-    }
-
     const assetUrl = document.currentScript.src;
     const siteRoot = new URL("../../", assetUrl);
     const isEmbeddedMap = window.frameElement && document.documentElement.classList.contains("map-embed");
     const pages = new Map([
-        ["h", { name: "Home", url: siteRoot }],
-        ["r", { name: "Reading", url: new URL("reading/", siteRoot) }],
-        ["e", { name: "Exploration", url: new URL("exploration/", siteRoot) }],
-        ["t", { name: "Terminal", url: new URL("terminal/", siteRoot) }],
+        ["h", { name: "Home", url: new URL("index.html", siteRoot) }],
+        ["r", { name: "Reading", url: new URL("reading/index.html", siteRoot) }],
+        ["e", { name: "Exploration", url: new URL("exploration/index.html", siteRoot) }],
     ]);
     const controls = new Map([...document.querySelectorAll("[data-keyboard-shortcut]")]
         .map(control => [control.dataset.keyboardShortcut, control]));
@@ -56,12 +37,9 @@
                     <dt>Scroll down / up</dt><dd><kbd>j</kbd> / <kbd>k</kbd></dd>
                     <dt>Jump to top / bottom</dt><dd><kbd>g</kbd> <kbd>g</kbd> / <kbd>Shift</kbd> + <kbd>G</kbd></dd>
                     ${[...pages].map(([key, page]) => `<dt><a href="${page.url}"${isEmbeddedMap ? ' target="_parent"' : ""}>${page.name}</a></dt><dd><kbd>g</kbd> <kbd>${key}</kbd></dd>`).join("")}
-                    <dt>Reading search / Terminal commands</dt><dd><kbd>/</kbd></dd>
-                    <dt>Search records in Reading or Terminal</dt><dd><kbd>Cmd/Ctrl + K</kbd></dd>
+                    <dt>Search the Reading log</dt><dd><kbd>/</kbd> or <kbd>Cmd/Ctrl + K</kbd></dd>
                     <dt>Reading books / charts</dt><dd><kbd>b</kbd> / <kbd>c</kbd></dd>
                     <dt>Exploration log / charts</dt><dd><kbd>l</kbd> / <kbd>c</kbd></dd>
-                    <dt>Terminal tabs</dt><dd><kbd>Alt + 1</kbd> through <kbd>4</kbd></dd>
-                    <dt>Terminal Travel views</dt><dd><kbd>1</kbd> through <kbd>5</kbd></dd>
                     <dt>Close this help</dt><dd><kbd>Esc</kbd></dd>
                 </dl>
                 <p>For sequences like <kbd>g</kbd> <kbd>h</kbd>, press one key at a time.</p>`;

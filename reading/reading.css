@@ -22,9 +22,6 @@ body {
     font-family: var(--reading-font);
 }
 
-.reading-nav { text-align: center; }
-.reading-nav .navbar-brand { margin-right: 0; }
-
 .reading-skip {
     position: fixed;
     top: 8px;
@@ -309,7 +306,6 @@ body {
 }
 
 @media (max-width: 767px) {
-    body { padding-top: 56px; }
     .reading-main { padding: 23px 16px 35px; }
     .reading-header { flex-wrap: wrap; margin-bottom: 14px; gap: 8px; }
     .reading-header h1 { font-size: 1.75rem; }

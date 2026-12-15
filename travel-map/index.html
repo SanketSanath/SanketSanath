@@ -8,6 +8,7 @@
     <script defer src="../css_n_js/js/site-keyboard.js"></script>
     <script src="https://d3js.org/d3.v6.min.js"></script>
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css_n_js/css/site-nav.css">
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/loader.css" />
     <style>
         * {
@@ -179,6 +180,11 @@
                 overflow: hidden;
             }
 
+            #app {
+                top: 0;
+                bottom: var(--mobile-nav-height);
+            }
+
             #content {
                 flex-direction: column;
             }
@@ -198,13 +204,38 @@
     </style>
 </head>
 
-<body>
+<body class="has-mobile-nav">
 
-    <nav class="navbar navbar-dark bg-nav-col fixed-top bg-dark" style="text-align:center;">
+    <nav class="navbar navbar-dark bg-nav-col fixed-top bg-dark d-none d-md-flex" style="text-align:center;">
         <div style="width:90%;margin:auto;">
             <a class="navbar-brand" href="../index.html">
                 <img style="width:30px;height:30px;" src="../images/base2withcolor.svg"> Sanket Sanath
             </a>
+        </div>
+    </nav>
+
+    <nav class="navbar navbar-dark portfolio-nav d-md-none" aria-label="Portfolio">
+        <a class="navbar-brand" href="../index.html" aria-label="Sanket Sanath, home">
+            <img src="../images/base2withcolor.svg" width="30" height="30" alt="">
+        </a>
+        <div class="navbar-collapse">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="../index.html" aria-label="Home">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10.5 12 3.8l8.5 6.7M5.7 9.1v10.6h4.1v-5.5h4.4v5.5h4.1V9.1"/></svg>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="../reading/index.html" aria-label="Reading">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v16l-6-4.2L6 20z"/></svg>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="../exploration/index.html" aria-label="Exploration" aria-current="location">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></svg>
+                    </a>
+                </li>
+            </ul>
         </div>
     </nav>
 
@@ -236,13 +267,8 @@
 
 </body>
 
-<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-    integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-    crossorigin="anonymous"></script>
 <script>
-    $(window).on("load", function () {
-        $(".loader-wrapper").hide();
-    });
+    window.addEventListener("load", () => document.querySelector(".loader-wrapper").remove(), { once: true });
 </script>
 <script src="../css_n_js/js/visitedPlacesMap.js"></script>
 
