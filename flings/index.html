@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sanket Sanath’s log of hobbies, interests, and activities.">
+    <title>Flings — Sanket Sanath</title>
+    <link rel="stylesheet" href="../css_n_js/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css_n_js/css/nav-left.css">
+    <link rel="stylesheet" href="../css_n_js/css/site-nav.css">
+    <link rel="stylesheet" href="../css_n_js/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="flings.css">
+    <script defer src="../css_n_js/js/site-keyboard.js"></script>
+    <script defer src="flings.js"></script>
+</head>
+<body class="has-mobile-nav flings-page">
+    <a class="sr-only sr-only-focusable flings-skip" href="#flings-main">Skip to flings</a>
+    <nav class="navbar navbar-expand-md navbar-dark fixed-left justify-content-md-center portfolio-nav" aria-label="Portfolio">
+        <a class="navbar-brand" href="../index.html" aria-label="Sanket Sanath, home">
+            <img width="30" height="30" src="../images/base2withcolor.svg" alt=""> <span class="site-nav-label">Sanket Sanath</span>
+        </a>
+        <div class="navbar-collapse">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="../index.html" aria-label="Home">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10.5 12 3.8l8.5 6.7M5.7 9.1v10.6h4.1v-5.5h4.4v5.5h4.1V9.1"/></svg>
+                        <span class="site-nav-label">Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="../reading/index.html" aria-label="Reading">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v16l-6-4.2L6 20z"/></svg>
+                        <span class="site-nav-label">Reading</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="../exploration/index.html" aria-label="Exploration">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></svg>
+                        <span class="site-nav-label">Exploration</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a class="nav-link" href="index.html" aria-current="page" aria-label="Flings">
+                        <svg class="site-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.2c.6 4.3 2.3 6 6.6 6.6-4.3.6-6 2.3-6.6 6.6-.6-4.3-2.3-6-6.6-6.6 4.3-.6 6-2.3 6.6-6.6ZM18.5 14.8v5.8m-2.9-2.9h5.8"/></svg>
+                        <span class="site-nav-label">Flings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <main class="flings-main" id="flings-main" tabindex="-1">
+        <header class="flings-header">
+            <h1>Flings</h1>
+            <p>Hobbies, activities, and interests I pick up, set aside, and sometimes come back to.</p>
+        </header>
+
+        <section class="flings-filters" id="flings-filters" aria-label="Filter interests" hidden>
+            <label for="flings-search">
+                Search
+                <input id="flings-search" type="search" placeholder="Search interests…" autocomplete="off" data-keyboard-shortcut="/" aria-keyshortcuts="/">
+            </label>
+            <label for="flings-status">
+                Status
+                <select id="flings-status"><option value="">All statuses</option></select>
+            </label>
+            <label for="flings-category">
+                Category
+                <select id="flings-category"><option value="">All categories</option></select>
+            </label>
+        </section>
+        <p class="flings-results" id="flings-results" role="status" hidden></p>
+
+        <section class="flings-group" aria-labelledby="ongoing-flings" data-flings-status="Ongoing">
+            <h2 id="ongoing-flings">Ongoing</h2>
+            <div class="flings-grid">
+                <article class="fling">
+                    <p class="fling-category">Exploration</p>
+                    <h3>Heritage travel</h3>
+                    <p>I explore forts, architecture, and archaeological sites.</p>
+                    <a href="../exploration/index.html">Exploration log</a>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Outdoors</p>
+                    <h3>Motorcycle touring</h3>
+                    <p>I go on solo rides on a Triumph Speed 400.</p>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Reading</p>
+                    <h3>Reading and Hindi literature</h3>
+                    <p>I read Hindi fiction, mysteries, and literary fiction.</p>
+                    <a href="../reading/index.html">Reading log</a>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Puzzles</p>
+                    <h3>Rubik’s Cube</h3>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Outdoors</p>
+                    <h3>Trekking and hiking</h3>
+                    <p>One of the places I’ve hiked to is the Khaliya Top bugyal.</p>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Outdoors</p>
+                    <h3>Water and adventure sports</h3>
+                    <p>I’ve tried rafting, snorkelling, and jet skiing.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="flings-group" aria-labelledby="parked-flings" data-flings-status="Parked">
+            <h2 id="parked-flings">Parked</h2>
+            <div class="flings-grid">
+                <article class="fling">
+                    <p class="fling-category">Movement</p>
+                    <h3>Dance</h3>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Music</p>
+                    <h3>Flute</h3>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Outdoors</p>
+                    <h3>Horse riding</h3>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Outdoors</p>
+                    <h3>Inline skating</h3>
+                    <p>Inline skates are the ones I’d like to try.</p>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Collecting</p>
+                    <h3>Philately</h3>
+                    <p>I’ve been looking into heritage postmarks and stamp passports.</p>
+                </article>
+                <article class="fling">
+                    <p class="fling-category">Philosophy</p>
+                    <h3>Philosophy</h3>
+                </article>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

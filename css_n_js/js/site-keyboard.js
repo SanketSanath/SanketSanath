@@ -8,6 +8,7 @@
         ["h", { name: "Home", url: new URL("index.html", siteRoot) }],
         ["r", { name: "Reading", url: new URL("reading/index.html", siteRoot) }],
         ["e", { name: "Exploration", url: new URL("exploration/index.html", siteRoot) }],
+        ["f", { name: "Flings", url: new URL("flings/index.html", siteRoot) }],
     ]);
     const controls = new Map([...document.querySelectorAll("[data-keyboard-shortcut]")]
         .map(control => [control.dataset.keyboardShortcut, control]));
@@ -37,7 +38,8 @@
                     <dt>Scroll down / up</dt><dd><kbd>j</kbd> / <kbd>k</kbd></dd>
                     <dt>Jump to top / bottom</dt><dd><kbd>g</kbd> <kbd>g</kbd> / <kbd>Shift</kbd> + <kbd>G</kbd></dd>
                     ${[...pages].map(([key, page]) => `<dt><a href="${page.url}"${isEmbeddedMap ? ' target="_parent"' : ""}>${page.name}</a></dt><dd><kbd>g</kbd> <kbd>${key}</kbd></dd>`).join("")}
-                    <dt>Search the Reading log</dt><dd><kbd>/</kbd> or <kbd>Cmd/Ctrl + K</kbd></dd>
+                    <dt>Search Reading or Flings</dt><dd><kbd>/</kbd></dd>
+                    <dt>Search the Reading log</dt><dd><kbd>Cmd/Ctrl + K</kbd></dd>
                     <dt>Reading books / charts</dt><dd><kbd>b</kbd> / <kbd>c</kbd></dd>
                     <dt>Exploration log / charts</dt><dd><kbd>l</kbd> / <kbd>c</kbd></dd>
                     <dt>Close this help</dt><dd><kbd>Esc</kbd></dd>

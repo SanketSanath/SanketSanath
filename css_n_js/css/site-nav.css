@@ -1,0 +1,97 @@
+.navbar.portfolio-nav {
+    --site-nav-accent: #95c1e8;
+    background-color: #343a40;
+}
+
+.site-nav-icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (min-width: 768px) {
+    .portfolio-nav.fixed-left .navbar-brand { margin-right: 0; padding-left: 0.5rem; }
+
+    .portfolio-nav.fixed-left .nav-link {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.5rem;
+    }
+
+    .portfolio-nav.fixed-left .nav-item.active { border-bottom-color: var(--site-nav-accent); }
+}
+
+@media (max-width: 767px) {
+    :root {
+        --mobile-nav-height: calc(56px + env(safe-area-inset-bottom, 0px));
+        scroll-padding-bottom: var(--mobile-nav-height);
+    }
+
+    .map-embed { --mobile-nav-height: 0px; }
+
+    body.has-mobile-nav {
+        padding-top: 0;
+        padding-bottom: var(--mobile-nav-height);
+    }
+
+    .navbar.portfolio-nav {
+        position: fixed;
+        z-index: 1030;
+        inset: auto 0 0;
+        flex-wrap: nowrap;
+        padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+            max(4px, env(safe-area-inset-left, 0px));
+        box-shadow: inset 0 1px #555d63;
+    }
+
+    .portfolio-nav .navbar-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 56px;
+        margin: 0;
+        padding: 0;
+        border-right: 1px solid #555d63;
+    }
+
+    .portfolio-nav .site-nav-label { display: none; }
+    .portfolio-nav .navbar-collapse { flex: 1; min-width: 0; }
+
+    .portfolio-nav .navbar-nav {
+        flex-direction: row;
+        width: 100%;
+        margin: 0;
+    }
+
+    .portfolio-nav .navbar-nav .nav-item { flex: 1; border: 0; }
+
+    .portfolio-nav .navbar-nav .nav-link {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 56px;
+        padding: 0;
+    }
+
+    .portfolio-nav .nav-link .site-nav-icon { width: 24px; height: 24px; }
+
+    .portfolio-nav .navbar-nav .nav-link[aria-current] { color: #fff; }
+
+    .portfolio-nav .nav-link[aria-current]::after {
+        position: absolute;
+        inset: auto calc(50% - 12px) 0;
+        height: 1px;
+        background: var(--site-nav-accent);
+        content: "";
+    }
+
+    .portfolio-nav a:focus-visible { outline: 2px solid var(--site-nav-accent); outline-offset: -4px; }
+}
