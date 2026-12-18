@@ -78,7 +78,9 @@
         }
 
         /* ── Thematic lists ── */
-        #thematic-lists { scroll-margin-top: 56px; }
+        @media (min-width: 768px) {
+            #thematic-lists { scroll-margin-top: 56px; }
+        }
 
         .expl-theme-picker {
             display: grid;
@@ -650,7 +652,11 @@
         <a class="navbar-brand" href="../index.html" aria-label="Sanket Sanath, home">
             <img width="30" height="30" src="../images/base2withcolor.svg" alt=""> <span class="site-nav-label">Sanket Sanath</span>
         </a>
-        <div class="navbar-collapse">
+        <button class="navbar-toggler" type="button" aria-controls="portfolio-navigation"
+            aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="portfolio-navigation">
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" href="../index.html" aria-label="Home">

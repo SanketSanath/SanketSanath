@@ -1,6 +1,34 @@
 (() => {
     "use strict";
 
+    const portfolioNav = document.querySelector(".portfolio-nav");
+    const toggle = portfolioNav?.querySelector(".navbar-toggler");
+    if (toggle) {
+        const menu = document.getElementById(toggle.getAttribute("aria-controls"));
+        const mobileLayout = window.matchMedia("(max-width: 767px)");
+
+        function setMenuOpen(open) {
+            menu.classList.toggle("show", open);
+            toggle.setAttribute("aria-expanded", String(open));
+        }
+
+        toggle.addEventListener("click", () => setMenuOpen(!menu.classList.contains("show")));
+
+        document.addEventListener("click", event => {
+            if (!menu.classList.contains("show")) return;
+            if (!portfolioNav.contains(event.target) || event.target.closest(".nav-link")) setMenuOpen(false);
+        });
+
+        portfolioNav.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || !mobileLayout.matches || !menu.classList.contains("show")) return;
+            event.preventDefault();
+            setMenuOpen(false);
+            toggle.focus();
+        });
+
+        mobileLayout.addEventListener("change", () => setMenuOpen(false));
+    }
+
     const assetUrl = document.currentScript.src;
     const siteRoot = new URL("../../", assetUrl);
     const isEmbeddedMap = window.frameElement && document.documentElement.classList.contains("map-embed");
