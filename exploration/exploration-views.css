@@ -9,7 +9,7 @@
 }
 
 .exploration-header h1 { margin: 0; font: 600 2rem/1.1 "Work Sans", sans-serif; }
-.exploration-views { display: flex; gap: 4px; padding: 3px; border: 1px solid #dedfe1; border-radius: 8px; background: #fff; }
+.exploration-views { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; padding: 3px; border: 1px solid #dedfe1; border-radius: 8px; background: #fff; }
 .exploration-views a { padding: 6px 10px; border: 1px solid transparent; border-radius: 5px; color: #555d63; font: 500 13px/1.25 "Work Sans", sans-serif; white-space: nowrap; }
 .exploration-views a[aria-current], .exploration-views a:hover { color: #236aa9; background: #edf5fc; text-decoration: none; }
 .exploration-views a[aria-current] { border-color: #bad6ed; }
@@ -102,4 +102,9 @@ button.expl-chart-bar:hover, button.expl-chart-bar:focus-visible,
 @media (max-width: 640px) {
     .expl-chart-grid, .expl-chart-progress { grid-template-columns: minmax(0, 1fr); }
     .expl-chart-grid { grid-template-areas: "toggle" "years" "months" "regions" "themes"; }
+}
+
+@media (max-width: 420px) {
+    .exploration-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .exploration-views a { text-align: center; }
 }

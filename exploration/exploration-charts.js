@@ -125,8 +125,11 @@ function renderExplorationCharts(container, parseTravelDate, formatMonth, escape
             const dateLabel = record.dateInfo
                 ? [record.dateInfo.day, formatMonth(record.dateInfo), record.dateInfo.year].filter(Boolean).join(" ") : "";
             const details = record.route?.length ? record.route.map(escapeHtml).join(" → ") : escapeHtml(record.note ?? "");
+            const title = record.id && trips.some(trip => trip.id === record.id)
+                ? `<a href="#trips?trip=${encodeURIComponent(record.id)}">${escapeHtml(record.title)}</a>`
+                : escapeHtml(record.title);
             return `<li>
-                <div><strong>${escapeHtml(record.title)}</strong>
+                <div><strong>${title}</strong>
                     ${record.label ? `<span class="expl-chart-record-region">${escapeHtml(record.label)}</span>` : ""}
                 </div>
                 ${dateLabel ? `<time datetime="${escapeHtml(record.date)}">${dateLabel}</time>` : ""}

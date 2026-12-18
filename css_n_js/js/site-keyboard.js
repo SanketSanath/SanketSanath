@@ -66,10 +66,10 @@
                     <dt>Scroll down / up</dt><dd><kbd>j</kbd> / <kbd>k</kbd></dd>
                     <dt>Jump to top / bottom</dt><dd><kbd>g</kbd> <kbd>g</kbd> / <kbd>Shift</kbd> + <kbd>G</kbd></dd>
                     ${[...pages].map(([key, page]) => `<dt><a href="${page.url}"${isEmbeddedMap ? ' target="_parent"' : ""}>${page.name}</a></dt><dd><kbd>g</kbd> <kbd>${key}</kbd></dd>`).join("")}
-                    <dt>Search Reading or Flings</dt><dd><kbd>/</kbd></dd>
+                    <dt>Search Reading, Flings or Destinations</dt><dd><kbd>/</kbd></dd>
                     <dt>Search the Reading log</dt><dd><kbd>Cmd/Ctrl + K</kbd></dd>
                     <dt>Reading books / charts</dt><dd><kbd>b</kbd> / <kbd>c</kbd></dd>
-                    <dt>Exploration log / charts</dt><dd><kbd>l</kbd> / <kbd>c</kbd></dd>
+                    <dt>Exploration log / trips / destinations / charts</dt><dd><kbd>l</kbd> / <kbd>t</kbd> / <kbd>d</kbd> / <kbd>c</kbd></dd>
                     <dt>Close this help</dt><dd><kbd>Esc</kbd></dd>
                 </dl>
                 <p>For sequences like <kbd>g</kbd> <kbd>h</kbd>, press one key at a time.</p>`;

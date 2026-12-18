@@ -22,10 +22,13 @@
  *          you want one clean reveal rather than cramped hover targets.
  *
  * TRIPS entry:
- *   title      {string} Card heading
+ *   id         {string} Stable link identifier for trip details
+ *   title      {string} Trip heading
  *   label      {string} Short trip category or location label
  *   date       {string} Month visited in YYYY-MM format; use "" until known
  *   route      {string[]} Stops in travel order
+ *   destinations {string[]} Optional visited destinations, excluding transit stops
+ *   transport  {string} Optional mode of travel
  *   story      {string} Short personal memory; use "" until ready
  */
 
@@ -112,41 +115,52 @@ const VISITED_AREAS = [
 
 const TRIPS = [
     {
+        id: "udaipur-2026-08",
         title: "Udaipur",
         label: "Rajasthan",
         date: "2026-08",
         route: ["Delhi", "Chittorgarh", "Kumbhalgarh", "Udaipur", "Delhi"],
+        destinations: ["Chittorgarh", "Kumbhalgarh", "Udaipur"],
+        transport: "Train",
     },
     {
+        id: "janakpur-2026-02",
         title: "Janakpur",
         label: "Nepal",
         date: "2026-02",
     },
     {
+        id: "east-nepal-2026-01",
         title: "East Nepal",
         label: "Nepal",
         date: "2026-01",
         route: ["Kanyam", "Mirik", "Shree Antu"],
     },
     {
+        id: "chakrata-2025-11",
         title: "Chakrata",
         label: "Uttarakhand",
         date: "2025-11",
     },
     {
+        id: "rishikesh-and-dev-prayag-2025-10",
         title: "Rishikesh and Dev Prayag",
         label: "Uttarakhand",
         date: "2025-10",
         route: ["Delhi", "Rishikesh", "Dev Prayag", "Delhi"],
+        destinations: ["Rishikesh", "Devprayag"],
         story: "A trip full on adventure."
     },
     {
+        id: "nainital-2025-09",
         title: "Nainital",
         label: "Uttarakhand",
         date: "2025-09",
         route: ["Delhi", "Jim Corbett", "Nainital", "Delhi"],
+        destinations: ["Ramnagar (Jim Corbett)", "Nainital"],
     },
     {
+        id: "singapore-kuala-lumpur-2025-08",
         title: "Singapore & Kuala Lumpur",
         label: "Southeast Asia",
         date: "2025-08",
@@ -154,13 +168,17 @@ const TRIPS = [
         story: "First self managed international trip"
     },
     {
+        id: "riding-bike-in-rajasthan-2025-07",
         title: "Riding Bike in Rajasthan",
         label: "Rajasthan",
         date: "2025-07",
         route: ["Delhi", "Tijara", "Alwar", "Bhangarh", "Delhi"],
+        destinations: ["Tijara", "Alwar", "Bhangarh"],
+        transport: "Motorcycle",
         story: "This was an unexpected trip."
     },
     {
+        id: "goa-2023-11",
         title: "Goa",
         label: "Goa",
         date: "2023-11",
@@ -168,6 +186,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "varanasi-2023-12",
         title: "Varanasi",
         label: "Uttar Pradesh",
         date: "2023-12",
@@ -175,6 +194,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "shimla-2023-06",
         title: "Shimla",
         label: "Himachal Pradesh",
         date: "2023-06",
@@ -182,6 +202,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "puri-konark-2018-04",
         title: "Puri & Konark",
         label: "Odisha",
         date: "2018-04",
@@ -189,6 +210,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "rajgir-2018-09",
         title: "Rajgir",
         label: "Bihar",
         date: "2018-09",
@@ -196,6 +218,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "bhimavaram-2019-03",
         title: "Bhimavaram",
         label: "Andhra Pradesh",
         date: "2019-03",
@@ -203,6 +226,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "bangalore-2020-01",
         title: "Bangalore",
         label: "Karnataka",
         date: "2020-01",
@@ -210,6 +234,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "jodhpur-2024-01",
         title: "Jodhpur",
         label: "Rajasthan",
         date: "2024-01",
@@ -217,6 +242,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "mathura-vrindavan-agra-2024-03",
         title: "Mathura, Vrindavan & Agra",
         label: "Uttar Pradesh",
         date: "2024-03",
@@ -224,6 +250,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "jammu-region-2024-09",
         title: "Jammu Region",
         label: "Jammu & Kashmir",
         date: "2024-09",
@@ -231,6 +258,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "phuket-phi-phi-islands-2024-10",
         title: "Phuket & Phi Phi Islands",
         label: "Thailand",
         date: "2024-10",
@@ -238,6 +266,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "darjeeling-2024-11",
         title: "Darjeeling",
         label: "West Bengal",
         date: "2024-11",
@@ -245,6 +274,7 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "mumbai-2025-01",
         title: "Mumbai",
         label: "Maharashtra",
         date: "2025-01",
@@ -252,16 +282,20 @@ const TRIPS = [
         story: ""
     },
     {
+        id: "munsiyari-2026-10",
         title: "Munsiyari",
         label: "Uttarakhand",
         date: "2026-10",
         route: ["Pithoragarh", "Munsiyari"],
+        transport: "Motorcycle",
     },
     {
+        id: "rishikesh-2026-10",
         title: "Rishikesh",
         label: "Uttarakhand",
         date: "2026-10",
         route: ["Rishikesh"],
+        transport: "Motorcycle",
     },
 ];
 

@@ -20,6 +20,7 @@
           integrity="sha384-Mmxa0mLqhmOeaE8vgOSbKacftZcsNYDjQzuCOm6D02luYSzBG8vpaOykv9lFQ51Y" crossorigin="anonymous">
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/style.css">
     <link rel="stylesheet" href="exploration-views.css">
+    <link rel="stylesheet" href="travel-details.css">
     <link href="https://fonts.googleapis.com/css2?family=Raleway|Work+Sans:wght@400;500;600&display=swap"
           rel="stylesheet">
 
@@ -211,11 +212,6 @@
         @keyframes card-settle {
             from { opacity: 0; transform: translateY(20px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes detail-unfold {
-            from { opacity: 0; transform: translateY(-12px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         .motion-ready .expl-section { opacity: 0; transform: translateY(48px); }
@@ -464,50 +460,10 @@
             margin-top: 2px;
         }
 
-        .trip-route {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            color: #555;
-            font-size: 14px;
-            gap: 5px;
-            line-height: 1.65;
-            margin-bottom: 14px;
-        }
-
-        .trip-stop {
-            font-weight: 400;
-        }
-
-        .trip-route-arrow { color: #999; }
-
-        .trip-story {
-            margin: 0;
-            color: #555;
-            font-size: 14px;
-            line-height: 1.65;
-        }
-
         /* ── TRAVEL TIMELINE ── */
         .travel-timeline {
             max-width: 900px;
             position: relative;
-        }
-
-        .travel-timeline.is-collapsed {
-            max-height: 520px;
-            overflow: hidden;
-        }
-
-        .travel-timeline.is-collapsed::after {
-            background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 88%);
-            bottom: 0;
-            content: "";
-            height: 96px;
-            left: 0;
-            pointer-events: none;
-            position: absolute;
-            right: 0;
         }
 
         .timeline-year + .timeline-year { margin-top: 28px; }
@@ -537,10 +493,11 @@
             display: grid;
             font: inherit;
             gap: 14px;
-            grid-template-columns: 44px minmax(0, 1fr);
+            grid-template-columns: 44px minmax(0, 1fr) auto;
             padding: 8px 0;
             position: relative;
             text-align: left;
+            text-decoration: none;
         }
 
         .timeline-item::before {
@@ -556,6 +513,7 @@
             width: 10px;
         }
 
+        .timeline-item:hover { text-decoration: none; }
         .timeline-item:hover .timeline-title,
         .timeline-item:focus-visible .timeline-title { color: #236aa9; }
 
@@ -590,33 +548,11 @@
             margin-top: 2px;
         }
 
-        .timeline-panel {
-            border-top: 1px solid #eee;
-            margin: 2px 0 10px 58px;
-            padding: 14px 0 4px;
-        }
-
-        .timeline-panel[hidden] { display: none; }
-        .timeline-panel.is-opening { animation: detail-unfold 0.414s ease-out both; }
-        .timeline-panel .trip-route { margin-bottom: 14px; }
-
-        .timeline-section-toggle {
-            background: transparent;
-            border: 0;
-            color: #236aa9;
-            cursor: pointer;
-            font: 600 13px 'Work Sans', sans-serif;
-            margin-top: 16px;
-            padding: 8px 0;
-        }
-
-        .timeline-section-toggle:hover { color: #174b78; }
-        .timeline-section-toggle:focus { outline: none; }
-        .timeline-section-toggle:focus-visible { outline: 3px solid #3183e1; outline-offset: 3px; }
+        .timeline-chevron { color: #236aa9; padding-right: 6px; }
 
         @media (max-width: 767px) {
             .timeline-items { padding-left: 18px; }
-            .timeline-panel { margin-left: 58px; }
+            .timeline-item::before { left: -25px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -691,6 +627,8 @@
             <h1>Exploration</h1>
             <nav class="exploration-views" aria-label="Exploration views">
                 <a href="#log" aria-current="page" data-keyboard-shortcut="l" aria-keyshortcuts="L">Log <kbd aria-hidden="true">L</kbd></a>
+                <a href="#trips" data-keyboard-shortcut="t" aria-keyshortcuts="T">Trips <kbd aria-hidden="true">T</kbd></a>
+                <a href="#destinations" data-keyboard-shortcut="d" aria-keyshortcuts="D">Destinations <kbd aria-hidden="true">D</kbd></a>
                 <a href="#charts" data-keyboard-shortcut="c" aria-keyshortcuts="C">Charts <kbd aria-hidden="true">C</kbd></a>
             </nav>
         </header>
@@ -730,11 +668,11 @@
              SECTION 3 — TRAVEL TIMELINE
         ══════════════════════════════════════════════ -->
         <section id="travel-timeline-section" class="expl-section" hidden>
-            <p class="section-sub">Trips, in time</p>
-            <h2 class="section-heading">Travel Timeline</h2>
+            <p class="section-sub">Travel timeline</p>
+            <h2 class="section-heading">Latest trips</h2>
             <hr class="section-divider">
             <div id="travel-timeline" class="travel-timeline"></div>
-            <button id="timeline-section-toggle" class="timeline-section-toggle" type="button" aria-controls="travel-timeline" hidden></button>
+            <a class="all-trips-link" href="#trips">Go to all trips <span aria-hidden="true">→</span></a>
         </section>
 
         <!-- ══════════════════════════════════════════════
@@ -766,8 +704,45 @@
         </section>
 
         </div>
+        <section id="exploration-trips" class="trip-archive" aria-labelledby="all-trips-title" hidden>
+            <header class="trip-archive-heading">
+                <h2 id="all-trips-title">All trips</h2>
+                <span id="all-trips-count"></span>
+            </header>
+            <div id="all-trips-list" class="travel-timeline"></div>
+        </section>
+        <section id="exploration-destinations" class="destinations-archive" aria-label="Visited destinations" hidden>
+            <section id="destination-filters" class="destination-filters" aria-label="Filter destinations">
+                <label for="destination-search">Search
+                    <input id="destination-search" type="search" placeholder="Search places…" aria-label="Search by destination or region" autocomplete="off" data-keyboard-shortcut="/" aria-keyshortcuts="/">
+                </label>
+                <label for="destination-region-filter">Region
+                    <select id="destination-region-filter"><option value="">All regions</option></select>
+                </label>
+                <label for="destination-year-filter">Visit year
+                    <select id="destination-year-filter"><option value="">All years</option></select>
+                </label>
+                <label for="destination-type-filter">Type
+                    <select id="destination-type-filter"><option value="">All types</option></select>
+                </label>
+            </section>
+            <p id="destination-results" class="destination-results" role="status"></p>
+            <div class="destination-list-heading" aria-hidden="true"><span>Destination</span><span>Last visit</span></div>
+            <ul id="destination-list" class="destination-list" aria-label="Visited destinations" role="list"></ul>
+        </section>
         <section id="exploration-charts" aria-label="Exploration charts" hidden></section>
     </div><!-- /page-wrapper -->
+
+    <dialog id="trip-details" class="trip-details" aria-labelledby="trip-detail-title">
+        <header class="trip-details-heading">
+            <div>
+                <h2 id="trip-detail-title"></h2>
+                <p id="trip-detail-subtitle"></p>
+            </div>
+            <button id="trip-detail-close" type="button" autofocus>Close <kbd aria-hidden="true">Esc</kbd></button>
+        </header>
+        <div id="trip-detail-content" class="trip-detail-content"></div>
+    </dialog>
 
     <div id="expl-tooltip"></div>
 
@@ -778,6 +753,10 @@
     <script src="data.js"></script>
     <script src="travel-themes.js"></script>
     <script src="travel-checklist.js"></script>
+    <script src="travel-details-data.js"></script>
+    <script src="travel-records.js"></script>
+    <script src="trips.js"></script>
+    <script src="destinations.js"></script>
     <script src="exploration-charts.js"></script>
 
     <script>
@@ -1259,127 +1238,6 @@
             );
         }
 
-        // ── Trip stories ─────────────────────────────────────────────────
-        function escapeHtml(value) {
-            return String(value).replace(/[&<>'"]/g, char => ({
-                "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
-            })[char]);
-        }
-
-        function parseTravelDate(value) {
-            const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-(\d{2}))?$/.exec(value ?? "");
-            if (!match) return null;
-            const [, year, month, day] = match;
-            const iso = `${year}-${month}-${day ?? "01"}`;
-            const date = new Date(`${iso}T00:00:00Z`);
-            if (!Number.isFinite(date.getTime()) || !date.toISOString().startsWith(iso)) return null;
-            return {
-                year: Number(year),
-                month: Number(month),
-                day: day ? Number(day) : null,
-                sortValue: Number(`${year}${month}${day ?? "00"}`),
-            };
-        }
-
-        function formatMonth({ month }) {
-            return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1];
-        }
-
-        function renderTravelTimeline() {
-            const section = document.getElementById("travel-timeline-section");
-            const container = document.getElementById("travel-timeline");
-            const sectionToggle = document.getElementById("timeline-section-toggle");
-            const datedTrips = TRIPS.map((trip, index) => ({
-                ...trip,
-                dateInfo: parseTravelDate(trip.date),
-                panelId: `timeline-story-${index}`
-            }))
-                .filter(trip => trip.dateInfo && trip.title)
-                .sort((a, b) => b.dateInfo.sortValue - a.dateInfo.sortValue);
-
-            section.hidden = datedTrips.length === 0;
-            if (!datedTrips.length) {
-                container.innerHTML = "";
-                sectionToggle.hidden = true;
-                return;
-            }
-
-            const tripsByYear = datedTrips.reduce((groups, trip) => {
-                (groups[trip.dateInfo.year] ||= []).push(trip);
-                return groups;
-            }, {});
-
-            const years = Object.keys(tripsByYear).sort((a, b) => b - a);
-            container.innerHTML = years.map(year => {
-                const trips = tripsByYear[year];
-                return `
-                <div class="timeline-year">
-                    <h3 class="timeline-year-heading">${year}</h3>
-                    <div class="timeline-items">
-                        ${trips.map(trip => {
-                            const panelId = trip.panelId;
-                            const route = Array.isArray(trip.route) ? trip.route.map((stop, index) =>
-                                `${index ? '<span class="trip-route-arrow" aria-hidden="true">→</span>' : ""}<span class="trip-stop">${escapeHtml(stop)}</span>`
-                            ).join("") : "";
-                            const story = String(trip.story || "").trim()
-                                ? `<p class="trip-story">${escapeHtml(trip.story)}</p>` : "";
-                            return `<div class="timeline-entry">
-                                <button class="timeline-item" type="button" aria-expanded="false" aria-controls="${escapeHtml(panelId)}">
-                                    <span class="timeline-month">${formatMonth(trip.dateInfo)}</span>
-                                    <span><span class="timeline-title">${escapeHtml(trip.title)}</span><span class="timeline-label">${escapeHtml(trip.label || "")}</span></span>
-                                </button>
-                                <div class="timeline-panel" id="${escapeHtml(panelId)}" hidden>
-                                    ${route ? `<div class="trip-route">${route}</div>` : ""}
-                                    ${story}
-                                </div>
-                            </div>`;
-                        }).join("")}
-                    </div>
-                </div>`;
-            }).join("");
-
-            const collapsedHeight = 520;
-            const needsToggle = container.scrollHeight > collapsedHeight;
-            sectionToggle.hidden = !needsToggle;
-            if (needsToggle) {
-                let isCollapsed = true;
-                const updateSectionToggle = () => {
-                    container.classList.toggle("is-collapsed", isCollapsed);
-                    sectionToggle.setAttribute("aria-expanded", String(!isCollapsed));
-                    sectionToggle.textContent = isCollapsed
-                        ? `Show all ${datedTrips.length} trips`
-                        : "Collapse timeline";
-                };
-                updateSectionToggle();
-                sectionToggle.onclick = () => {
-                    isCollapsed = !isCollapsed;
-                    updateSectionToggle();
-                };
-            } else {
-                container.classList.remove("is-collapsed");
-                sectionToggle.onclick = null;
-            }
-
-            container.querySelectorAll(".timeline-item").forEach(item => {
-                item.addEventListener("click", () => {
-                    const willExpand = item.getAttribute("aria-expanded") !== "true";
-                    container.querySelectorAll(".timeline-item").forEach(otherItem => {
-                        otherItem.setAttribute("aria-expanded", "false");
-                        const otherPanel = document.getElementById(otherItem.getAttribute("aria-controls"));
-                        otherPanel.hidden = true;
-                        otherPanel.classList.remove("is-opening");
-                    });
-                    if (willExpand) {
-                        item.setAttribute("aria-expanded", "true");
-                        const panel = document.getElementById(item.getAttribute("aria-controls"));
-                        panel.hidden = false;
-                        panel.classList.remove("is-opening");
-                        requestAnimationFrame(() => panel.classList.add("is-opening"));
-                    }
-                });
-            });
-        }
-
         function initializeExplorationMotion() {
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
 
@@ -1497,35 +1355,48 @@
         let redrawScratchMap;
         if (!mapEmbed) {
             renderWorldFlags();
-            renderTravelTimeline();
+            renderTravelTrips();
             renderBucketList();
             initializeThematicLists();
             initializeExplorationMotion();
 
             const log = document.getElementById("exploration-log");
             const charts = document.getElementById("exploration-charts");
+            const views = new Map([
+                ["log", log],
+                ["trips", document.getElementById("exploration-trips")],
+                ["destinations", document.getElementById("exploration-destinations")],
+                ["charts", charts],
+            ]);
             const viewLinks = document.querySelectorAll(".exploration-views a");
+            const syncTripDetails = initializeTripDetails();
+            const syncDestinationFilters = initializeDestinations();
             renderExplorationCharts(charts, parseTravelDate, formatMonth, escapeHtml);
 
             function updateView() {
-                const hash = location.hash;
-                const wasShowingCharts = log.hidden;
-                const showCharts = hash === "#charts";
-                log.hidden = showCharts;
-                charts.hidden = !showCharts;
+                const [hash, query] = location.hash.split("?");
+                const wasShowingOtherView = log.hidden;
+                const requestedView = hash.slice(1);
+                const view = views.has(requestedView) ? requestedView : "log";
+                const tripId = new URLSearchParams(query).get("trip");
+                for (const [name, panel] of views) panel.hidden = name !== view;
                 for (const link of viewLinks) {
-                    if (link.hash === (showCharts ? "#charts" : "#log")) link.setAttribute("aria-current", "page");
+                    if (link.hash === `#${view}`) link.setAttribute("aria-current", "page");
                     else link.removeAttribute("aria-current");
                 }
-                if (!showCharts) {
+                if (view !== "charts") {
                     charts.querySelector("dialog[open]")?.close();
+                }
+                if (view === "log") {
                     redrawScratchMap?.();
+                    if (wasShowingOtherView) {
+                        const section = document.getElementById(hash.slice(1));
+                        if (log.contains(section)) section.scrollIntoView();
+                    }
                 }
-                if (wasShowingCharts && !showCharts) {
-                    const section = document.getElementById(hash.slice(1));
-                    if (log.contains(section)) section.scrollIntoView();
-                }
-                if (hash === "#charts" || hash === "#log") window.scrollTo(0, 0);
+                if (view === "destinations") syncDestinationFilters(query);
+                if (!tripId && views.has(requestedView)) window.scrollTo(0, 0);
+                syncTripDetails(tripId, view);
             }
             window.addEventListener("hashchange", updateView);
             updateView();

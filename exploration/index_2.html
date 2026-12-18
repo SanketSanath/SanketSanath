@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploration – Sanket Sanath</title>
+
+    <script src="https://d3js.org/d3.v6.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="../css_n_js/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../css_n_js/css/loader.css">
+    <link rel="stylesheet" type="text/css" href="../css_n_js/css/nav-left.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.0/css/all.css"
+          integrity="sha384-Mmxa0mLqhmOeaE8vgOSbKacftZcsNYDjQzuCOm6D02luYSzBG8vpaOykv9lFQ51Y" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="../css_n_js/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Raleway|Work+Sans:wght@400;500;600&display=swap"
+          rel="stylesheet">
+
+    <style>
+        /* ── Layout ── */
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: #f9f9f9;
+        }
+
+        /* offset for fixed left navbar on desktop, top navbar on mobile */
+        .page-wrapper {
+            padding-left: 20px;
+        }
+
+        @media (max-width: 767px) {
+            .page-wrapper {
+                padding-left: 0;
+                padding-top: 56px;
+            }
+        }
+
+        /* ── Section shells ── */
+        .expl-section {
+            padding: 70px 40px;
+        }
+
+        .expl-section:nth-child(even) {
+            background: #fff;
+        }
+
+        .expl-section:nth-child(odd) {
+            background: #f9f9f9;
+        }
+
+        .section-heading {
+            font-family: 'Work Sans', sans-serif;
+            font-weight: 600;
+            font-size: 2rem;
+            margin-bottom: 6px;
+        }
+
+        .section-sub {
+            color: #888;
+            font-size: 0.95rem;
+            margin-bottom: 40px;
+        }
+
+        .section-divider {
+            border: 0;
+            height: 3px;
+            background: #D3D3D3;
+            max-width: 80px;
+            margin: 0 0 40px 0;
+        }
+
+        /* ── 1. INDIA MAP ── */
+        #map-wrapper {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        #map-svg-container {
+            flex: 1;
+            min-height: 480px;
+            background: #f1f6fa;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #map-svg-container svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #map-places-list {
+            width: 240px;
+            flex-shrink: 0;
+            max-height: 520px;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        #map-places-list .list-head {
+            padding: 12px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #666;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            background: #fff;
+        }
+
+        .place-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 13px;
+            cursor: default;
+            transition: background 0.15s;
+        }
+
+        .place-row:hover {
+            background: #f9f9f9;
+        }
+
+        .place-row .pr-icon {
+            font-size: 14px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .place-row .pr-name {
+            font-weight: 600;
+            color: #222;
+            line-height: 1.2;
+        }
+
+        .place-row .pr-state {
+            font-size: 11px;
+            color: #999;
+        }
+
+        @media (max-width: 767px) {
+            #map-wrapper {
+                flex-direction: column;
+            }
+
+            #map-places-list {
+                width: 100%;
+                max-height: 260px;
+            }
+
+            #map-svg-container {
+                width: 100%;
+                min-height: 340px;
+                flex: none;
+            }
+
+            .expl-section {
+                padding: 50px 20px;
+            }
+        }
+
+        /* ── 2. WORLD FLAGS ── */
+        .world-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        .flag-subsection h5 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .flags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .flag-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 80px;
+        }
+
+        .flag-emoji {
+            font-size: 2.8rem;
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+            transition: transform 0.2s;
+        }
+
+        .flag-emoji:hover {
+            transform: scale(1.15);
+        }
+
+        .flag-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #555;
+            text-align: center;
+        }
+
+        .flag-card.next .flag-emoji {
+            filter: grayscale(0.6) drop-shadow(0 2px 4px rgba(0,0,0,0.10));
+            opacity: 0.6;
+        }
+
+        .flag-card.next .flag-name {
+            color: #aaa;
+        }
+
+        .next-badge {
+            display: inline-block;
+            font-size: 9px;
+            background: #e3f2fd;
+            color: #1565c0;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── 3. ADVENTURE LOG ── */
+        .bucket-cols {
+            display: flex;
+            gap: 56px;
+            flex-wrap: wrap;
+            max-width: 900px;
+        }
+
+        .bucket-col {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .log-group-heading {
+            font-family: 'Work Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #5a6680;
+            margin: 0 0 7px;
+        }
+
+        .adventure-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 10px 0;
+            margin: 0;
+        }
+
+        .adventure-item:hover { background: transparent; }
+
+        .adv-marker {
+            width: 10px;
+            height: 10px;
+            margin-top: 5px;
+            flex: 0 0 10px;
+            border: 1.5px solid #596b8c;
+        }
+
+        .adventure-item.done .adv-marker {
+            border: 0;
+            background: linear-gradient(135deg, #5b43c4, #369ed6);
+        }
+
+        .adv-body { min-width: 0; }
+
+        .adv-name {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #222;
+            line-height: 1.3;
+        }
+
+        .adv-place {
+            font-size: 12px;
+            color: #87909f;
+            margin-top: 4px;
+        }
+
+        /* ── 3. TRIP STORIES ── */
+        .trip-stories {
+            display: grid;
+            gap: 14px;
+            max-width: 900px;
+        }
+
+        .trip-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .trip-toggle {
+            width: 100%;
+            border: 0;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #fff;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-align: left;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .trip-toggle:hover,
+        .trip-toggle:focus-visible {
+            background: #f7fbff;
+            outline: none;
+        }
+
+        .trip-toggle:focus-visible {
+            box-shadow: inset 0 0 0 3px #3183e1;
+        }
+
+        .trip-title-wrap { flex: 1; }
+
+        .trip-label {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .trip-title {
+            display: block;
+            color: #222;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .trip-chevron {
+            color: #3183e1;
+            font-size: 1.1rem;
+            transition: transform 0.2s;
+        }
+
+        .trip-toggle[aria-expanded="true"] .trip-chevron { transform: rotate(180deg); }
+
+        .trip-panel {
+            border-top: 1px solid #eee;
+            padding: 20px 22px 22px;
+        }
+
+        .trip-panel[hidden] { display: none; }
+
+        .trip-route {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 20px;
+        }
+
+        .trip-panel .trip-route:last-child { margin-bottom: 0; }
+
+        .trip-stop {
+            background: #eaf4fd;
+            border-radius: 20px;
+            color: #236aa9;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 10px;
+        }
+
+        .trip-route-arrow { color: #9bbbd6; }
+
+        .trip-story {
+            margin: 0 0 20px;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        /* map tooltip */
+        #expl-tooltip {
+            position: fixed;
+            background: rgba(20,20,20,0.88);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            pointer-events: none;
+            display: none;
+            z-index: 9999;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ── Left Navbar (same as main site) ── -->
+<nav class="navbar navbar-expand-md navbar-dark bg-nav-col fixed-left justify-content-md-center"
+     style="text-align: center;">
+    <div>
+        <div style="width: 90%; margin: auto;">
+            <a class="navbar-brand" href="../index.html">
+                <img style="width: 30px; height: 30px;" src="../images/base2withcolor.svg"> Sanket Sanath
+            </a>
+        </div>
+    </div>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navExpl"
+            aria-controls="navExpl" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navExpl">
+        <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="../index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://chaurahasite.wordpress.com/"><i class="fas fa-blog"></i> Blog</a></li>
+            <li class="nav-item"><a class="nav-link" href="../books.html"><i class="fas fa-book-open"></i> Books</a></li>
+            <li class="nav-item active"><a class="nav-link" href="#"><i class="fas fa-compass"></i> Exploration</a></li>
+            <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-file-alt"></i> Resume</a></li>
+            <li class="nav-item">
+                <div id="smprofiles">
+                    <a href="https://www.linkedin.com/in/sanketsanath" target="_blank"><i class="fab fa-linkedin-in dedh"></i></a>
+                    <a href="https://github.com/SanketSanath" target="_blank"><i class="fab fa-github dedh"></i></a>
+                    <a href="mailto:sanathsanket@gmail.com" target="_blank"><i class="fas fa-envelope dedh"></i></a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 1 — WORLD FLAGS
+    ══════════════════════════════════════════════ -->
+    <section class="expl-section">
+        <p class="section-sub">Borders crossed</p>
+        <h2 class="section-heading">World</h2>
+        <hr class="section-divider">
+
+        <div id="world-flags"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 2 — INDIA PLACES
+    ══════════════════════════════════════════════ -->
+    <section class="expl-section">
+        <p class="section-sub">Where I've been</p>
+        <h2 class="section-heading">India</h2>
+        <hr class="section-divider">
+
+        <div id="map-wrapper">
+            <div id="map-svg-container">
+                <svg id="india-svg"></svg>
+            </div>
+            <div id="map-places-list">
+                <div class="list-head">Places visited <span id="places-count" style="font-weight:400;color:#bbb;"></span></div>
+                <div id="places-list-body"></div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 3 — TRIP STORIES
+    ══════════════════════════════════════════════ -->
+    <section class="expl-section">
+        <p class="section-sub">Moments worth keeping</p>
+        <h2 class="section-heading">Trip Stories</h2>
+        <hr class="section-divider">
+        <div id="trip-stories" class="trip-stories"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 4 — BUCKET LIST
+    ══════════════════════════════════════════════ -->
+    <section class="expl-section">
+        <p class="section-sub">Done, then next</p>
+        <h2 class="section-heading">The Adventure Log</h2>
+        <hr class="section-divider">
+
+        <div id="bucket-list" class="bucket-cols"></div>
+    </section>
+
+</div><!-- /page-wrapper -->
+
+<div id="expl-tooltip"></div>
+
+<div class="loader-wrapper">
+    <span class="loader"><span class="loader-inner"></span></span>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+        integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+        crossorigin="anonymous"></script>
+<script src="../css_n_js/js/bootstrap.min.js"></script>
+<script src="data.js"></script>
+
+<script>
+    $(window).on("load", function () { $(".loader-wrapper").hide(); });
+</script>
+
+<script>
+    const INDIA_STATES_GEOJSON_URL = "https://gist.githubusercontent.com/jbrobst/56c13bbbf9d97d187fea01ca62ea5112/raw/e388c4cae20aa53cb5090210a42ebb9b765c0a36/india_states.geojson";
+    const NEPAL_GEOJSON_URL = "https://raw.githubusercontent.com/Acesmndr/nepal-geojson/master/generated-geojson/nepal-acesmndr.geojson";
+
+    const svg     = d3.select("#india-svg");
+    const tooltip = d3.select("#expl-tooltip");
+
+    // ── Build sidebar list ────────────────────────────────────────────
+    const listBody = document.getElementById("places-list-body");
+    document.getElementById("places-count").textContent = `(${VISITED_PLACES.length})`;
+
+    VISITED_PLACES.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "place-row";
+        row.dataset.index = i;
+        row.innerHTML = `<span class="pr-icon">📍</span>
+                         <div><div class="pr-name">${p.name}</div>
+                         <div class="pr-state">${p.state}</div></div>`;
+        listBody.appendChild(row);
+    });
+
+    function highlightRow(idx) {
+        document.querySelectorAll(".place-row").forEach(r => r.style.background = "");
+        const el = listBody.querySelector(`[data-index="${idx}"]`);
+        if (el) {
+            el.style.background = "#fff8e1";
+            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+    }
+
+    // ── Map render ────────────────────────────────────────────────────
+    function renderIndiaMap(indiaData, nepalData) {
+        const container = document.getElementById("map-svg-container");
+        const W = container.clientWidth;
+        const H = container.clientHeight || Math.max(420, W * 0.85);
+
+        const scale = Math.min(W, H) * 1.3;
+        const projection = d3.geoMercator()
+            .center([82, 22])
+            .scale(scale)
+            .translate([W * 0.44, H * 0.52]);
+
+        const path = d3.geoPath().projection(projection);
+
+        svg.attr("width", W).attr("height", H);
+        svg.selectAll("*").remove();
+
+        // The map is built in three layers: a gradient base, the muted
+        // coating, and state outlines drawn above both. Visited places
+        // punch compact square reveals through the coating.
+        const scratchSize = Math.max(7, Math.min(W, H) * 0.014);
+        const defs = svg.append("defs");
+        const gradient = defs.append("linearGradient")
+            .attr("id", "visited-gradient")
+            .attr("gradientUnits", "userSpaceOnUse")
+            .attr("x1", 0).attr("y1", H)
+            .attr("x2", W).attr("y2", 0);
+
+        <!--     Use 0, 25, 50, 75, 100       -->
+        gradient.append("stop").attr("offset", "30%").attr("stop-color", "#4f42a5");
+        gradient.append("stop").attr("offset", "40%").attr("stop-color", "#7c3aed");
+        gradient.append("stop").attr("offset", "50%").attr("stop-color", "#2563eb");
+        gradient.append("stop").attr("offset", "60%").attr("stop-color", "#06b6d4");
+        gradient.append("stop").attr("offset", "70%").attr("stop-color", "#0fd0ed");
+
+        const gradientBorder = defs.append("linearGradient")
+            .attr("id", "visited-gradient-border")
+            .attr("gradientUnits", "userSpaceOnUse")
+            .attr("x1", 0).attr("y1", H)
+            .attr("x2", W).attr("y2", 0);
+
+        gradientBorder.append("stop").attr("offset", "30%").attr("stop-color", "#180d68");
+        gradientBorder.append("stop").attr("offset", "40%").attr("stop-color", "#5723b3");
+        gradientBorder.append("stop").attr("offset", "50%").attr("stop-color", "#1747ae");
+        gradientBorder.append("stop").attr("offset", "60%").attr("stop-color", "#087f98");
+        gradientBorder.append("stop").attr("offset", "70%").attr("stop-color", "#1298ad");
+
+        const mask = defs.append("mask")
+            .attr("id", "visited-reveal-mask")
+            .attr("maskUnits", "userSpaceOnUse")
+            .attr("x", 0).attr("y", 0).attr("width", W).attr("height", H);
+
+        mask.append("rect")
+            .attr("class", "mask-coating")
+            .attr("width", W).attr("height", H)
+            .attr("fill", "white");
+
+        mask.selectAll("rect.scratch-reveal")
+            .data(VISITED_PLACES)
+            .enter().append("rect")
+            .attr("class", "scratch-reveal")
+            .attr("x", d => projection([d.lng, d.lat])[0] - scratchSize / 2)
+            .attr("y", d => projection([d.lng, d.lat])[1] - scratchSize / 2)
+            .attr("width", scratchSize)
+            .attr("height", scratchSize)
+            .attr("fill", "black");
+
+        // The Nepal source uses the opposite polygon winding from D3's
+        // spherical GeoJSON convention. Reverse its exterior ring so the
+        // country itself is filled instead of the surrounding canvas.
+        const nepalShape = {
+            ...nepalData,
+            geometry: {
+                ...nepalData.geometry,
+                coordinates: nepalData.geometry.coordinates.map(ring => [...ring].reverse())
+            }
+        };
+
+        // India retains its state-level boundaries; Nepal is rendered as
+        // one additional country shape so Nepal visits can be scratched too.
+        const mapShapes = [
+            ...indiaData.features.map(feature => ({ ...feature, mapCountry: "india" })),
+            { ...nepalShape, mapCountry: "nepal" }
+        ];
+        const statePaths = selection => selection
+            .data(mapShapes)
+            .enter().append("path")
+            .attr("d", path)
+            .attr("fill-rule", "evenodd");
+
+        statePaths(svg.append("g").attr("class", "map-gradient-layer").selectAll("path"))
+            .attr("fill", "url(#visited-gradient)");
+
+        statePaths(svg.append("g").attr("class", "map-gradient-boundaries").selectAll("path"))
+            .attr("fill", "none")
+            .attr("stroke", "url(#visited-gradient-border)")
+            .attr("stroke-width", 0.65)
+            .attr("vector-effect", "non-scaling-stroke");
+
+        statePaths(svg.append("g")
+            .attr("class", "map-coating-layer")
+            .attr("mask", "url(#visited-reveal-mask)")
+            .selectAll("path"))
+            .attr("fill", d => d.mapCountry === "nepal" ? "#EBF8FF" : "#d8ecfa");
+
+        statePaths(svg.append("g")
+            .attr("class", "map-boundaries")
+            .attr("mask", "url(#visited-reveal-mask)")
+            .selectAll("path"))
+            .attr("fill", "none")
+            .attr("stroke", "#7ab8d9")
+            .attr("stroke-width", 0.65)
+            .attr("vector-effect", "non-scaling-stroke");
+
+        // Invisible hit areas retain the useful tooltip and list linking
+        // without adding visible markers above the scratch reveals.
+        svg.append("g").attr("class", "visited-place-targets").selectAll("rect")
+            .data(VISITED_PLACES)
+            .enter().append("rect")
+            .attr("x", d => projection([d.lng, d.lat])[0] - scratchSize / 2)
+            .attr("y", d => projection([d.lng, d.lat])[1] - scratchSize / 2)
+            .attr("width", scratchSize)
+            .attr("height", scratchSize)
+            .attr("fill", "transparent")
+            .style("cursor", "pointer")
+            .on("mouseover", (event, d) => {
+                tooltip.style("display", "block")
+                    .html(`<strong>${d.name}</strong><br>${d.state}`);
+            })
+            .on("mousemove", event => {
+                tooltip.style("left", (event.clientX + 14) + "px")
+                       .style("top",  (event.clientY - 34) + "px");
+            })
+            .on("mouseout", event => {
+                tooltip.style("display", "none");
+            })
+            .on("click", (event, d) => {
+                highlightRow(VISITED_PLACES.indexOf(d));
+            });
+    }
+
+    // ── Trip stories ─────────────────────────────────────────────────
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>'"]/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+        })[char]);
+    }
+
+    function renderTripStories() {
+        const container = document.getElementById("trip-stories");
+
+        container.innerHTML = TRIPS.map(trip => {
+            const panelId = `trip-${trip.id}`;
+            const route = trip.route.map((stop, index) =>
+                `${index ? '<span class="trip-route-arrow" aria-hidden="true">→</span>' : ''}<span class="trip-stop">${escapeHtml(stop)}</span>`
+            ).join("");
+            const story = trip.story.trim()
+                ? `<p class="trip-story">${escapeHtml(trip.story)}</p>`
+                : "";
+
+            return `<article class="trip-card">
+                <button class="trip-toggle" type="button" aria-expanded="false" aria-controls="${panelId}">
+                    <span class="trip-title-wrap"><span class="trip-label">${escapeHtml(trip.label)}</span><span class="trip-title">${escapeHtml(trip.title)}</span></span>
+                    <i class="fas fa-chevron-down trip-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="trip-panel" id="${panelId}" hidden>
+                    <div class="trip-route">${route}</div>
+                    ${story}
+                </div>
+            </article>`;
+        }).join("");
+
+        container.querySelectorAll(".trip-toggle").forEach(button => {
+            button.addEventListener("click", () => {
+                const willExpand = button.getAttribute("aria-expanded") !== "true";
+                container.querySelectorAll(".trip-toggle").forEach(otherButton => {
+                    otherButton.setAttribute("aria-expanded", "false");
+                    document.getElementById(otherButton.getAttribute("aria-controls")).hidden = true;
+                });
+                if (willExpand) {
+                    button.setAttribute("aria-expanded", "true");
+                    document.getElementById(button.getAttribute("aria-controls")).hidden = false;
+                }
+            });
+        });
+    }
+
+    function renderWorldFlags() {
+        document.getElementById("world-flags").innerHTML = WORLD_FLAGS.map(group => `
+            <div class="flag-subsection">
+                <h5>${escapeHtml(group.title)}</h5>
+                <div class="flags-row">${group.countries.map(country => `
+                    <div class="flag-card${country.next ? " next" : ""}">
+                        <span class="flag-emoji">${escapeHtml(country.flag)}</span>
+                        <span class="flag-name">${escapeHtml(country.name)}</span>
+                        ${country.next ? '<span class="next-badge">NEXT</span>' : ""}
+                    </div>`).join("")}
+                </div>
+            </div>`).join("");
+    }
+
+    function renderBucketList() {
+        document.getElementById("bucket-list").innerHTML = BUCKET_LIST.map(group => `
+            <div class="bucket-col">
+                <h3 class="log-group-heading">${group.status === "done" ? "Completed" : "Next Up"}</h3>
+                ${group.items.map(item => `
+                    <article class="adventure-item ${escapeHtml(group.status)}">
+                        <span class="adv-marker" aria-hidden="true"></span>
+                        <div class="adv-body">
+                            <div class="adv-name">${escapeHtml(item.name)}</div>
+                            ${item.place ? `<div class="adv-place">${escapeHtml(item.place)}</div>` : ""}
+                        </div>
+                    </article>`).join("")}
+            </div>`).join("");
+    }
+
+    renderWorldFlags();
+    renderTripStories();
+    renderBucketList();
+
+    // ── Load & resize ─────────────────────────────────────────────────
+    Promise.all([
+        d3.json(INDIA_STATES_GEOJSON_URL),
+        d3.json(NEPAL_GEOJSON_URL)
+    ]).then(([indiaData, nepalData]) => {
+        // set container height = 85% of its width for nice aspect ratio
+        const container = document.getElementById("map-svg-container");
+        container.style.height = Math.max(420, container.clientWidth * 0.85) + "px";
+
+        renderIndiaMap(indiaData, nepalData);
+
+        let t;
+        window.addEventListener("resize", () => {
+            clearTimeout(t);
+            t = setTimeout(() => {
+                container.style.height = Math.max(420, container.clientWidth * 0.85) + "px";
+                renderIndiaMap(indiaData, nepalData);
+            }, 150);
+        });
+    });
+</script>
+
+</body>
+</html>
