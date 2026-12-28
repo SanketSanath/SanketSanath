@@ -10,17 +10,14 @@ const DESTINATION_DETAILS = {
         ],
     },
     "Bodh Gaya": {
-        region: "Bihar", listVisible: false, lat: 24.6963, lng: 84.9938,
         sights: [{ name: "Mahabodhi Temple Complex at Bodh Gaya", type: "Heritage site" }],
         guide: { "Attractions": ["Mahabodhi Temple", "Great Buddha Statue", "Archaeological Museum, Bodh Gaya", "Metta Buddharam Temple", "Royal Bhutanese Monastery", "Daijokyo Buddhist Temple", "Karma Temple", "Indosan Nipponji Temple", "Cambodian Monastery", "Wat Thai Buddhagaya Temple", "Mongolian Temple"] },
     },
     "Nalanda": {
-        region: "Bihar", listVisible: false, lat: 25.1, lng: 85.45,
         sights: [{ name: "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar", type: "Heritage site" }],
         guide: { "Attractions": ["Archaeological Site of Nalanda Mahavihara", "Nalanda Museum (Archaeological Site Museum)"] },
     },
     "Pawapuri": {
-        region: "Bihar", listVisible: false, lat: 25.089, lng: 85.5339,
         guide: { "Attractions": ["Pawapuri Jal Mandir"] },
     },
     "Bangalore": {
