@@ -74,7 +74,7 @@ function initializeTripDetails() {
         const route = trip.route?.length ? `<p class="trip-route">${trip.route.map(escapeHtml).join(' <span aria-hidden="true">→</span> ')}</p>` : "";
 
         title.textContent = trip.title;
-        subtitle.textContent = [formatTravelDate(trip.date), trip.label, trip.transport].filter(Boolean).join(" · ");
+        subtitle.textContent = [[formatTravelDate(trip.date), trip.endDate && formatTravelDate(trip.endDate)].filter(Boolean).join(" – "), trip.label, trip.transport].filter(Boolean).join(" · ");
         content.innerHTML = `
             ${trip.story ? `<p class="trip-story">${escapeHtml(trip.story)}</p>` : ""}
             ${route ? detailsSection("Route", route, "") : ""}

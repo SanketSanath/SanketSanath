@@ -7,7 +7,7 @@ function initializeDestinations() {
     const results = document.getElementById("destination-results");
     const list = document.getElementById("destination-list");
 
-    const entries = [...TRAVEL_DESTINATIONS.values()]
+    const entries = [...TRAVEL_DESTINATIONS.values()].filter(destination => destination.listVisible)
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(destination => ({
             destination,

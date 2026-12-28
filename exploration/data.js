@@ -115,6 +115,14 @@ const VISITED_AREAS = [
 
 const TRIPS = [
     {
+        id: "magadha-2026-12",
+        title: "Magadha Heritage Trip, Bihar",
+        label: "Bihar",
+        date: "2026-12-25",
+        endDate: "2026-12-28",
+        route: ["Bodh Gaya", "Nalanda", "Pawapuri"],
+    },
+    {
         id: "udaipur-2026-08",
         title: "Udaipur",
         label: "Rajasthan",
