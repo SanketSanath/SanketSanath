@@ -43,15 +43,15 @@
 .destination-list-heading, .destination-row { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem 12px; align-items: center; gap: 10px; }
 .destination-list-heading { padding: 0 0 7px; border-bottom: 1px solid #dedfe1; color: #555d63; font-size: 12px; font-weight: 600; }
 .destination-row { min-height: 52px; padding: 8px 0; border-bottom: 1px solid #dedfe1; color: #242a2f; }
-.destination-row strong { display: block; font-size: 15px; font-weight: 600; }
+.destination-row-name { display: block; font-size: 15px; }
 .destination-row-region, .destination-row-date { color: #555d63; font-size: 12px; }
 .destination-row-region { display: block; margin-top: 2px; }
 .destination-row-chevron { color: #236aa9; font-size: 20px; text-align: right; }
-.destination-row:hover { text-decoration: none; }
-.destination-row:hover strong { color: #236aa9; }
+a.destination-row:hover { text-decoration: none; }
+a.destination-row:hover .destination-row-name { color: #236aa9; }
 .destinations-archive :focus-visible { outline: 2px solid #236aa9; outline-offset: 2px; }
 
-.trip-details {
+.travel-details {
     position: fixed;
     inset: 0 0 0 auto;
     width: min(450px, 100%);
@@ -71,9 +71,10 @@
     font: 14px/1.5 "Work Sans", sans-serif;
 }
 
-.trip-details::backdrop { background: rgb(36 42 47 / 24%); }
+.travel-details::backdrop { background: rgb(36 42 47 / 24%); }
+.travel-details-wide { width: min(680px, 100%); }
 
-.trip-details-heading {
+.travel-details-heading {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -86,9 +87,8 @@
     background: #fff;
 }
 
-.trip-details-heading h2 { margin: 0 0 5px; font-size: 1.25rem; line-height: 1.3; }
-.trip-details-heading p { margin: 0; color: #555d63; font-size: 13px; }
-.trip-details-heading button {
+.travel-details-heading h2 { margin: 4px 0 0; font: 500 1.25rem/1.3 "Work Sans", sans-serif; }
+.travel-details-heading button {
     flex-shrink: 0;
     min-height: 36px;
     padding: 6px 9px;
@@ -99,49 +99,77 @@
     font: inherit;
     cursor: pointer;
 }
-.trip-details-heading kbd { padding: 1px 3px; background: transparent; color: inherit; font-size: 11px; }
-.trip-detail-content { padding: 4px 22px 24px; }
-.trip-detail-section { margin-top: 24px; }
-.trip-detail-section h3, .destination-section h2 { margin: 0 0 10px; font: 600 16px/1.35 "Work Sans", sans-serif; }
-.trip-story { margin: 16px 0 0; }
-.trip-route { margin: 0; color: #555d63; line-height: 1.65; }
-.trip-route span { color: #236aa9; }
-.trip-record-list { margin: 0; padding: 0; list-style: none; }
-.trip-record-list li { padding: 10px 0; border-bottom: 1px solid #e9eff3; }
-.trip-record-list li:first-child { border-top: 1px solid #e9eff3; }
-.trip-record-list strong { display: block; font-weight: 600; }
-.trip-record-list li > span, .trip-record-list a span span { display: block; color: #555d63; font-size: 12px; }
-.trip-record-list li p { margin: 4px 0 0; color: #555d63; font-size: 13px; }
-.trip-destinations li { padding: 0; }
-.trip-destinations a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 0; color: #236aa9; }
-.trip-destinations a > span:last-child { font-size: 22px; line-height: 1; }
-.trip-empty { margin: 0; color: #555d63; font-size: 13px; }
-.trip-details :focus-visible, .destination-main :focus-visible, .all-trips-link:focus-visible { outline: 2px solid #236aa9; outline-offset: 2px; }
+.travel-details-heading kbd { padding: 1px 3px; background: transparent; color: inherit; font-size: 11px; }
+.travel-detail-content { padding: 4px 22px 24px; }
+.travel-detail-section { margin-top: 24px; }
+.travel-detail-section h3 { margin: 0 0 8px; font: 700 16px/1.35 "Work Sans", sans-serif; }
+.travel-record-list { margin: 0; padding: 0; list-style: none; }
+.travel-record-list li { padding: 8px 0; border-bottom: 1px solid #e9eff3; overflow-wrap: anywhere; }
+.travel-record-list li:has(> a) { padding: 0; }
+.travel-record-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 0; color: #236aa9; }
+.travel-record-list a span { font-size: 20px; line-height: 1; }
+.travel-detail-empty { margin: 16px 0 0; color: #555d63; }
+.travel-details :focus-visible, .all-trips-link:focus-visible { outline: 2px solid #236aa9; outline-offset: 2px; }
 
-body.destination-page { background: #f9f9f9; }
-.destination-main { max-width: 1200px; margin-inline: auto; padding: 32px 40px 52px; color: #242a2f; font: 14px/1.5 "Work Sans", sans-serif; }
-.destination-back { display: inline-block; margin-bottom: 16px; color: #236aa9; font-weight: 600; }
-.destination-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #dedfe1; }
-.destination-heading h1 { margin: 0; font: 600 2rem/1.15 "Work Sans", sans-serif; }
-.destination-heading p { margin: 6px 0 0; color: #555d63; }
-.destination-map-link { padding: 6px 10px; border: 1px solid #bad6ed; border-radius: 5px; background: #edf5fc; color: #236aa9; white-space: nowrap; }
-.destination-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px 32px; margin-top: 24px; }
-.destination-column { min-width: 0; }
-.destination-column:only-child { grid-column: 1 / -1; }
-.destination-section + .destination-section { margin-top: 24px; }
-.destination-section h3 { margin: 16px 0 6px; font: 600 14px/1.4 "Work Sans", sans-serif; }
-.destination-section a { color: #236aa9; }
-.destination-visit-dates { margin: 0 0 10px; color: #555d63; font-size: 13px; }
-.destination-guide-list { list-style: none; padding: 0; margin: 0; }
-.destination-guide-list li { padding: 7px 0; border-bottom: 1px solid #dedfe1; }
+.expl-theme-controls {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 14px 0;
+}
+.expl-theme-controls label { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; }
+.expl-theme-controls select {
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid #d2d9de;
+    border-radius: 6px;
+    background: #fff;
+    color: #232323;
+}
+.expl-theme-reference, .travel-theme-checklist .theme-note { color: #555d63; font-size: 12px; }
+.expl-theme-reference { margin: 0; }
+.travel-theme-checklist .table-scroll { overflow-x: auto; }
+.travel-theme-checklist .table-scroll:focus-visible { outline-offset: -2px; }
+.travel-theme-checklist .theme-table { width: 100%; border-collapse: collapse; }
+.travel-theme-checklist th, .travel-theme-checklist td {
+    padding: 10px;
+    border-bottom: 1px solid #eaf0f4;
+    vertical-align: top;
+}
+.travel-theme-checklist th { background: #f1f6fa; color: #495969; font-size: 12px; font-weight: 700; }
+.travel-theme-checklist td:last-child { width: 24%; }
+.travel-theme-checklist .theme-note { display: block; margin-top: 2px; }
+.travel-theme-checklist .route-metric { font-variant-numeric: tabular-nums; }
+.travel-theme-checklist .visit-status {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #f3f4f5;
+    color: #424e58;
+    font-size: 11px;
+    font-weight: 500;
+}
+.travel-theme-checklist .visit-status.visited, .travel-theme-checklist .visit-status.partial {
+    background: #e6f6ec;
+    color: #206642;
+}
+.travel-theme-checklist .theme-components { margin-top: 4px; color: #555d63; font-size: 12px; }
+.travel-theme-checklist .theme-components summary { width: fit-content; cursor: pointer; }
+.travel-theme-checklist .theme-components summary:hover { color: #236aa9; }
+.travel-theme-checklist .theme-components ul { margin: 4px 0 0; padding: 0 0 0 10px; list-style: none; }
+.travel-theme-checklist .theme-components li { display: flex; justify-content: space-between; gap: 9px; margin-top: 4px; }
+.travel-theme-checklist .theme-empty { margin: 0; padding: 14px 0; color: #555d63; border-top: 1px solid #eaf0f4; }
 
 @media (max-width: 767px) {
-    .trip-archive, .destination-main, .destinations-archive { padding: 22px 20px 36px; }
-    .destination-heading h1 { font-size: 1.75rem; }
-    .destination-content { grid-template-columns: minmax(0, 1fr); }
-    .trip-details { width: 100%; border-left: 0; }
-    .trip-details-heading, .trip-detail-content { padding-inline: 16px; }
-    .trip-details-heading button { min-height: 44px; }
+    .trip-archive, .destinations-archive { padding: 22px 20px 36px; }
+    .travel-details { width: 100%; border-left: 0; }
+    .travel-details-heading, .travel-detail-content { padding-inline: 16px; }
+    .travel-details-heading button { min-height: 44px; }
+    .travel-theme-checklist .theme-table { font-size: 12px; }
+    .travel-theme-checklist th, .travel-theme-checklist td { padding: 8px; }
+    .travel-theme-checklist td:last-child { width: auto; }
 }
 
 @media (max-width: 900px) {

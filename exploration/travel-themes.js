@@ -134,15 +134,11 @@ const TRAVEL_THEMES = {
         url: "https://nainital.nic.in/tourist-place/naina-peak-or-china-peak/",
       },
       {
-        name: "Khaliya Top", region: "Uttarakhand", visited: false,
-        distanceKm: 6, trailhead: "Balati Bend", startAltitudeM: 2633, altitudeM: 3500,
+        name: "Khaliya Top", region: "Uttarakhand", visited: true,
+        distanceKm: 7, trailhead: "Balati Bend", startAltitudeM: 2633, altitudeM: 3700,
         // Trailhead estimate from Copernicus GLO-90 at 30.059205° N, 80.220906° E.
-        note: "Reached the bugyal. Zero Point is pending.",
-        components: [
-          { name: "Bugyal", visited: true },
-          { name: "Zero Point", visited: false },
-        ],
-        url: "https://uttarakhandtourism.gov.in/assets/pdf/Final_Master%20Plan_Report.pdf",
+        note: "Stopped just short of Zero Point. Figures are for the full route.",
+        url: "https://hotelsinhaldwani.com/blog/khaliya-top-trek",
       },
       {
         name: "Triund", region: "Himachal Pradesh", visited: false,

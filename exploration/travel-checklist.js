@@ -53,7 +53,6 @@ function renderTravelChecklist(theme, rows, status, { selectedId = null, linkSou
     return `<tr${entry.id ? ` id="${html(entry.id)}"` : ""}${selected ? ' class="record-highlight" tabindex="-1"' : ""}>
       <td>${title}${theme.hasRouteMetrics ? `<span class="theme-note">${region}</span>` : ""}${components}</td>
       ${theme.hasRouteMetrics ? `<td class="route-metric">${number.format(entry.distanceKm)}&nbsp;km<span class="theme-note">from ${html(entry.trailhead)}</span></td>
-        <td class="route-metric">${number.format(entry.altitudeM)}&nbsp;m</td>
         <td class="route-metric">${altitudeChange}</td>` : theme.hasLocations ? `<td>${region}</td>` : ""}
       <td>${statusBadge(entry)}${entry.note ? `<span class="theme-note">${html(entry.note)}</span>` : ""}</td>
     </tr>`;
@@ -62,7 +61,7 @@ function renderTravelChecklist(theme, rows, status, { selectedId = null, linkSou
   return `<div class="table-scroll" tabindex="0" role="region" aria-label="${html(theme.name)} checklist">
     <table class="theme-table${theme.hasRouteMetrics ? " trek-metrics" : ""}" aria-label="${html(theme.name)}"><thead><tr>
       <th scope="col">${theme.itemType === "UNESCO" ? "Site" : html(theme.itemType)}</th>
-      ${theme.hasRouteMetrics ? '<th scope="col">One-way distance</th><th scope="col">End altitude</th><th scope="col">Altitude change</th>' : theme.hasLocations ? '<th scope="col">Location</th>' : ""}
+      ${theme.hasRouteMetrics ? '<th scope="col">One-way distance</th><th scope="col">Altitude change</th>' : theme.hasLocations ? '<th scope="col">Location</th>' : ""}
       <th scope="col">Status</th>
     </tr></thead><tbody>${records}</tbody></table></div>`;
 }

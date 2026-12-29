@@ -46,11 +46,17 @@ function initializeDestinations() {
         const params = filterParams();
         list.innerHTML = matches.map(({ destination }) => {
             const date = destination.visitDates.find(value => parseTravelDate(value));
-            const href = destinationHref(destination.name) + (params ? `&filters=${encodeURIComponent(params)}` : "");
-            return `<li><a class="destination-row" href="${escapeHtml(href)}">
-                <span><strong>${escapeHtml(destination.name)}</strong>
-                    <span class="destination-row-region">${[destination.region, destination.type === "Area" && "Area"].filter(Boolean).map(escapeHtml).join(" · ")}</span></span>
-                <span class="destination-row-date">${formatTravelDate(date)}</span>
+            const place = destinationId(destination.name);
+            const summary = `<span><span class="destination-row-name">${escapeHtml(destination.name)}</span>
+                <span class="destination-row-region">${[destination.region, destination.type === "Area" && "Area"].filter(Boolean).map(escapeHtml).join(" · ")}</span></span>
+                <span class="destination-row-date">${formatTravelDate(date)}</span>`;
+            if (!getPlaceDetails(place)) return `<li><div class="destination-row">${summary}</div></li>`;
+
+            const query = new URLSearchParams(params);
+            query.set("place", place);
+            const href = travelViewHref("destinations", query);
+            return `<li><a class="destination-row" href="${escapeHtml(href)}" data-place-id="${escapeHtml(place)}" aria-haspopup="dialog">
+                ${summary}
                 <span class="destination-row-chevron" aria-hidden="true">›</span>
             </a></li>`;
         }).join("");
@@ -66,7 +72,7 @@ function initializeDestinations() {
     filters.addEventListener("input", () => {
         const params = updateResults();
         if (location.hash.split("?")[0] === "#destinations") {
-            history.replaceState(history.state, "", `#destinations${params ? `?${params}` : ""}`);
+            history.replaceState(history.state, "", travelViewHref("destinations", params));
         }
     });
 

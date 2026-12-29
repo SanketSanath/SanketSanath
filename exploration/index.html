@@ -21,7 +21,7 @@
     <link rel="stylesheet" type="text/css" href="../css_n_js/css/style.css">
     <link rel="stylesheet" href="exploration-views.css">
     <link rel="stylesheet" href="travel-details.css">
-    <link href="https://fonts.googleapis.com/css2?family=Raleway|Work+Sans:wght@400;500;600&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Raleway|Work+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet">
 
     <style>
@@ -90,112 +90,33 @@
             margin-bottom: 20px;
         }
 
-        .expl-theme-picker button {
+        .expl-theme-picker a {
             display: grid;
-            gap: 4px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 4px 10px;
             align-content: start;
+            align-items: center;
             padding: 12px 14px;
             border: 1px solid #e0e0e0;
             border-radius: 10px;
             background: #fff;
             color: #232323;
-            font: inherit;
-            text-align: left;
-            cursor: pointer;
+            font-family: 'Work Sans', sans-serif;
         }
 
-        .expl-theme-picker button:hover,
-        .expl-theme-picker button[aria-pressed="true"] {
+        .expl-theme-picker a:hover, .expl-theme-picker a:focus-visible {
             border-color: #9cc7e8;
             background: #f0f7fd;
+            text-decoration: none;
         }
 
-        .expl-theme-picker strong, .expl-theme-controls h3, #thematic-lists .theme-table th {
-            font-family: 'Work Sans', sans-serif;
-            font-weight: 600;
-        }
-
-        .expl-theme-picker button[aria-pressed="true"] strong { color: #236aa9; }
-        .expl-theme-picker span, #thematic-lists .theme-note { color: #555d63; font-size: 12px; }
-
-        .expl-theme-card {
-            background: #fff;
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            min-width: 0;
-        }
-
-        .expl-theme-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px 18px;
-            padding: 14px 16px;
-        }
-
-        .expl-theme-controls h3 { font-size: 1.05rem; margin: 0; }
-        .expl-theme-controls label { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; }
-        .expl-theme-controls select {
-            padding: 6px 8px;
-            border: 1px solid #d2d9de;
-            border-radius: 6px;
-            background: #fff;
-            color: #232323;
-        }
-
-        .expl-theme-reference { font-size: 12px; color: #555d63; margin: 0 16px 14px; }
-        #thematic-lists .table-scroll { max-height: min(65vh, 540px); overflow: auto; border-radius: 0 0 10px 10px; }
-        #thematic-lists .theme-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-        #thematic-lists .theme-table th, #thematic-lists .theme-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid #eaf0f4;
-            vertical-align: top;
-        }
-
-        #thematic-lists .theme-table th {
-            position: sticky;
-            top: 0;
-            background: #f1f6fa;
-            color: #495969;
-            font-size: 12px;
-        }
-
-        #thematic-lists .theme-table td:last-child { width: 24%; }
-        #thematic-lists .theme-table td:first-child { font-weight: 600; }
-        #thematic-lists .theme-table tr:last-child td { border-bottom: 0; }
-        #thematic-lists .theme-note { display: block; margin-top: 2px; font-weight: 400; }
-        #thematic-lists .route-metric { font-variant-numeric: tabular-nums; }
-        #thematic-lists .visit-status {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 4px;
-            background: #f3f4f5;
-            color: #424e58;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        #thematic-lists .visit-status.visited, #thematic-lists .visit-status.partial { background: #e6f6ec; color: #206642; }
-        #thematic-lists .theme-components { margin-top: 4px; color: #555d63; font-size: 12px; font-weight: 400; }
-        #thematic-lists .theme-components summary { width: fit-content; cursor: pointer; }
-        #thematic-lists .theme-components summary:hover { color: #236aa9; }
-        #thematic-lists .theme-components ul { margin: 4px 0 0; padding: 0 0 0 10px; list-style: none; }
-        #thematic-lists .theme-components li { display: flex; justify-content: space-between; gap: 9px; max-width: 400px; margin-top: 4px; }
-        #thematic-lists .theme-empty { margin: 0; padding: 14px 16px; color: #555d63; border-top: 1px solid #eaf0f4; }
-        #thematic-lists :focus-visible { outline: 2px solid #236aa9; outline-offset: 2px; }
-        #thematic-lists .table-scroll:focus-visible { outline-offset: -2px; }
+        .expl-theme-picker a:focus-visible { outline: 2px solid #236aa9; outline-offset: 2px; }
+        .expl-theme-name { font-weight: 600; }
+        .expl-theme-progress { grid-column: 1; color: #555d63; font-size: 12px; }
+        .expl-theme-chevron { grid-column: 2; grid-row: 1 / span 2; color: #236aa9; font-size: 20px; line-height: 1; }
 
         @media (max-width: 900px) {
             .expl-theme-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-
-        @media (max-width: 767px) {
-            #thematic-lists .theme-table { font-size: 12px; }
-            #thematic-lists .theme-table th, #thematic-lists .theme-table td { padding: 8px; }
-            #thematic-lists .theme-table td:last-child { width: auto; }
-            #thematic-lists .trek-metrics th, #thematic-lists .trek-metrics td { padding-inline: 4px; }
-            #thematic-lists .trek-metrics .theme-note { font-size: 11px; }
         }
 
         /* ── Motion ── */
@@ -528,7 +449,7 @@
         .timeline-month {
             color: #888;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 500;
             letter-spacing: 0.7px;
             text-transform: uppercase;
         }
@@ -537,7 +458,7 @@
             color: #222;
             font-family: 'Work Sans', sans-serif;
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: 400;
             transition: color 0.135s;
         }
 
@@ -640,11 +561,10 @@
         ══════════════════════════════════════════════ -->
         <section class="expl-section">
             <p class="section-sub">Borders crossed</p>
-            <h2 class="section-heading">World</h2>
+            <h2 class="section-heading">Passport</h2>
             <hr class="section-divider">
 
             <div id="world-flags"></div>
-            <a href="#thematic-lists">Jump to thematic lists</a>
         </section>
 
         <!-- ══════════════════════════════════════════════
@@ -690,17 +610,7 @@
             <h2 class="section-heading" id="thematic-lists-title">Thematic lists</h2>
             <hr class="section-divider">
             <p id="thematic-lists-status">Loading thematic lists…</p>
-            <div id="exploration-themes" hidden>
-                <div class="expl-theme-picker" role="group" aria-label="Travel themes"></div>
-                <div class="expl-theme-card">
-                    <div class="expl-theme-controls">
-                        <h3 id="expl-theme-title"></h3>
-                        <label for="expl-theme-filter">Status <select id="expl-theme-filter"></select></label>
-                    </div>
-                    <p class="expl-theme-reference" hidden></p>
-                    <div id="expl-theme-entries"></div>
-                </div>
-            </div>
+            <div class="expl-theme-picker" role="group" aria-label="Travel themes" hidden></div>
         </section>
 
         </div>
@@ -733,15 +643,14 @@
         <section id="exploration-charts" aria-label="Exploration charts" hidden></section>
     </div><!-- /page-wrapper -->
 
-    <dialog id="trip-details" class="trip-details" aria-labelledby="trip-detail-title">
-        <header class="trip-details-heading">
-            <div>
-                <h2 id="trip-detail-title"></h2>
-                <p id="trip-detail-subtitle"></p>
-            </div>
-            <button id="trip-detail-close" type="button" autofocus>Close <kbd aria-hidden="true">Esc</kbd></button>
+    <dialog id="travel-details" class="travel-details" aria-labelledby="travel-detail-title">
+        <header class="travel-details-heading">
+            <h2 id="travel-detail-title"></h2>
+            <button id="travel-detail-close" type="button" autofocus>
+                <span id="travel-detail-close-label">Close</span> <kbd aria-hidden="true">Esc</kbd>
+            </button>
         </header>
-        <div id="trip-detail-content" class="trip-detail-content"></div>
+        <div id="travel-detail-content" class="travel-detail-content"></div>
     </dialog>
 
     <div id="expl-tooltip"></div>
@@ -755,6 +664,7 @@
     <script src="travel-checklist.js"></script>
     <script src="travel-details-data.js"></script>
     <script src="travel-records.js"></script>
+    <script src="travel-details.js"></script>
     <script src="trips.js"></script>
     <script src="destinations.js"></script>
     <script src="exploration-charts.js"></script>
@@ -1304,52 +1214,25 @@
             const loadStatus = document.getElementById("thematic-lists-status");
             if (typeof TRAVEL_THEMES === "undefined" || typeof renderTravelChecklist !== "function") {
                 loadStatus.textContent = "Could not load the thematic lists. Reload the page to try again.";
-                return;
+                return new Map();
             }
 
-            const container = document.getElementById("exploration-themes");
-            const picker = container.querySelector(".expl-theme-picker");
-            const filter = container.querySelector("#expl-theme-filter");
-            const title = container.querySelector("#expl-theme-title");
-            const reference = container.querySelector(".expl-theme-reference");
-            const checklist = container.querySelector("#expl-theme-entries");
-            const groups = Object.fromEntries(Object.entries(TRAVEL_THEMES).map(([key, theme]) =>
-                [key, travelVisitGroups(theme.entries)]));
-            let activeKey = Object.keys(TRAVEL_THEMES)[0];
-
-            picker.innerHTML = Object.entries(TRAVEL_THEMES).map(([key, theme]) => {
-                const { visited, partial, all } = groups[key];
+            const themes = new Map(Object.entries(TRAVEL_THEMES).map(([key, theme]) =>
+                [key, { theme, groups: travelVisitGroups(theme.entries) }]));
+            const picker = document.querySelector(".expl-theme-picker");
+            picker.innerHTML = [...themes].map(([key, { theme, groups }]) => {
+                const { visited, partial, all } = groups;
                 const progress = `${visited.length} of ${all.length} visited${partial.length ? ` · ${partial.length} partial` : ""}`;
-                return `<button type="button" data-theme="${escapeHtml(key)}" aria-pressed="false">
-                    <strong>${escapeHtml(theme.name)}</strong><span>${progress}</span>
-                </button>`;
+                const href = travelViewHref("thematic-lists", { theme: key });
+                return `<a href="${escapeHtml(href)}" data-theme-id="${escapeHtml(key)}" aria-haspopup="dialog">
+                    <span class="expl-theme-name">${escapeHtml(theme.name)}</span>
+                    <span class="expl-theme-progress">${progress}</span>
+                    <span class="expl-theme-chevron" aria-hidden="true">›</span>
+                </a>`;
             }).join("");
-
-            function updateChecklist() {
-                const theme = TRAVEL_THEMES[activeKey];
-                const status = filter.value || "all";
-                title.textContent = theme.name;
-                for (const button of picker.querySelectorAll("button")) {
-                    button.setAttribute("aria-pressed", String(button.dataset.theme === activeKey));
-                }
-                filter.innerHTML = Object.entries(TRAVEL_VISIT_LABELS).map(([key, label]) =>
-                    `<option value="${key}"${key === status ? " selected" : ""}>${label} (${groups[activeKey][key].length})</option>`
-                ).join("");
-                reference.textContent = theme.source?.label ?? (theme.hasRouteMetrics ? TRAVEL_ROUTE_NOTE : "");
-                reference.hidden = !reference.textContent;
-                checklist.innerHTML = renderTravelChecklist(theme, groups[activeKey][status], status, { linkSources: false });
-            }
-
-            picker.addEventListener("click", event => {
-                const button = event.target.closest("button[data-theme]");
-                if (!button || button.dataset.theme === activeKey) return;
-                activeKey = button.dataset.theme;
-                updateChecklist();
-            });
-            filter.addEventListener("change", updateChecklist);
-            updateChecklist();
             loadStatus.hidden = true;
-            container.hidden = false;
+            picker.hidden = false;
+            return themes;
         }
 
         let redrawScratchMap;
@@ -1357,7 +1240,7 @@
             renderWorldFlags();
             renderTravelTrips();
             renderBucketList();
-            initializeThematicLists();
+            const themes = initializeThematicLists();
             initializeExplorationMotion();
 
             const log = document.getElementById("exploration-log");
@@ -1369,8 +1252,9 @@
                 ["charts", charts],
             ]);
             const viewLinks = document.querySelectorAll(".exploration-views a");
-            const syncTripDetails = initializeTripDetails();
+            const syncTravelDetails = initializeTravelDetails(updateView, themes);
             const syncDestinationFilters = initializeDestinations();
+            let currentView;
             renderExplorationCharts(charts, parseTravelDate, formatMonth, escapeHtml);
 
             function updateView() {
@@ -1378,7 +1262,7 @@
                 const wasShowingOtherView = log.hidden;
                 const requestedView = hash.slice(1);
                 const view = views.has(requestedView) ? requestedView : "log";
-                const tripId = new URLSearchParams(query).get("trip");
+                const params = new URLSearchParams(query);
                 for (const [name, panel] of views) panel.hidden = name !== view;
                 for (const link of viewLinks) {
                     if (link.hash === `#${view}`) link.setAttribute("aria-current", "page");
@@ -1389,14 +1273,15 @@
                 }
                 if (view === "log") {
                     redrawScratchMap?.();
-                    if (wasShowingOtherView) {
+                    if (wasShowingOtherView || (!currentView && requestedView === "thematic-lists" && params.has("theme"))) {
                         const section = document.getElementById(hash.slice(1));
                         if (log.contains(section)) section.scrollIntoView();
                     }
                 }
-                if (view === "destinations") syncDestinationFilters(query);
-                if (!tripId && views.has(requestedView)) window.scrollTo(0, 0);
-                syncTripDetails(tripId, view);
+                if (view === "destinations") syncDestinationFilters(params);
+                if (view !== currentView && views.has(requestedView)) window.scrollTo(0, 0);
+                currentView = view;
+                syncTravelDetails(view, params);
             }
             window.addEventListener("hashchange", updateView);
             updateView();

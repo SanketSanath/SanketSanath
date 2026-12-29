@@ -40,12 +40,23 @@ const TRAVEL_TRIPS = TRIPS.filter(trip => trip.title).map(trip => ({
     destinations: [...new Set(trip.destinations ?? (trip.route?.length ? trip.route : [trip.title]))],
 })).sort((a, b) => (b.dateInfo?.sortValue ?? 0) - (a.dateInfo?.sortValue ?? 0));
 
-// Reuse thematic checklist information, including the latest visit status and trek notes.
-const TRAVEL_THEME_RECORDS = Object.values(TRAVEL_THEMES).flatMap(theme =>
-    theme.entries.flatMap(entry => [entry, ...(entry.components ?? [])]));
+// Website names and regions used by the destination catalog and map.
+const destinationMetadata = {
+    "Darjeeling": { mapName: "Darjiling" },
+    "Kuala Lumpur": { region: "Malaysia" },
+    "Kumbhalgarh": { region: "Rajasthan" },
+    "Munsiyari": { mapName: "Munsyari" },
+    "Patnitop": { region: "Jammu and Kashmir" },
+    "Phi Phi Islands": { region: "Thailand" },
+    "Phuket": { region: "Thailand" },
+    "Shree Antu": { region: "Nepal" },
+    "Singapore": { region: "Singapore" },
+    "Vaishno Devi": { region: "Jammu and Kashmir" },
+    "Varanasi": { aliases: ["Banaras"] },
+};
 
 const destinationNames = new Set(TRAVEL_TRIPS.flatMap(trip => trip.destinations));
-const mapPlaceNames = new Map(Object.entries(DESTINATION_DETAILS)
+const mapPlaceNames = new Map(Object.entries(destinationMetadata)
     .filter(([, details]) => details.mapName)
     .map(([name, details]) => [details.mapName, name]));
 
@@ -53,46 +64,28 @@ for (const place of VISITED_PLACES) destinationNames.add(mapPlaceNames.get(place
 for (const area of VISITED_AREAS) destinationNames.add(area.name);
 
 const TRAVEL_DESTINATIONS = new Map([...destinationNames].map(name => {
-    const details = DESTINATION_DETAILS[name] ?? {};
+    const details = destinationMetadata[name] ?? {};
     const mapPlace = VISITED_PLACES.find(place => place.name === (details.mapName ?? name));
     const mapArea = VISITED_AREAS.find(area => area.name === name);
     const trips = TRAVEL_TRIPS.filter(trip => trip.destinations.includes(name));
-    const sights = (details.sights ?? []).map(sight => {
-        const themeRecord = TRAVEL_THEME_RECORDS.find(entry => entry.name === sight.name);
-        return {
-            ...sight,
-            status: themeRecord ? TRAVEL_VISIT_LABELS[travelVisitStatus(themeRecord)] : sight.status,
-            note: themeRecord?.note ?? sight.note,
-            distanceKm: themeRecord?.distanceKm,
-            trailhead: themeRecord?.trailhead,
-            altitudeM: themeRecord?.altitudeM,
-        };
-    });
     return [destinationId(name), {
         name,
         region: details.region ?? mapPlace?.state ?? mapArea?.state ?? trips[0]?.label,
         type: mapArea ? "Area" : "Place",
         aliases: [details.mapName, ...(details.aliases ?? [])].filter(Boolean),
-        lat: mapPlace?.lat,
-        lng: mapPlace?.lng,
         visitDates: [...new Set([...(mapPlace?.visitDates ?? []), ...trips.filter(trip => trip.dateInfo).map(trip => trip.date)])].sort().reverse(),
-        trips,
-        sights,
-        experiences: details.experiences ?? [],
-        goals: details.goals ?? [],
-        guide: details.guide ?? {},
     }];
 }));
 
-function tripHref(trip, view = "trips") {
-    return `index.html#${view}?trip=${encodeURIComponent(trip.id)}`;
+function travelViewHref(view, params) {
+    const query = new URLSearchParams(params).toString();
+    return `#${view}${query ? `?${query}` : ""}`;
 }
 
-function destinationHref(name, trip, view) {
-    const query = new URLSearchParams({ place: destinationId(name) });
-    if (trip) {
-        query.set("trip", trip.id);
-        query.set("from", view);
+function getPlaceDetails(id) {
+    const details = NOTION_PLACE_DETAILS.get(id);
+    if (details && ["activities", "experiences", "attractions"].some(field => details[field]?.length)) {
+        return details;
     }
-    return `destination.html?${query}`;
+    return null;
 }
