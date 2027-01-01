@@ -67,7 +67,7 @@
         .section-sub {
             color: #888;
             font-size: 0.95rem;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
         }
 
         .section-divider {
@@ -175,13 +175,12 @@
             border-radius: 12px;
             overflow: hidden;
             position: relative;
-            transition: box-shadow 0.315s ease, transform 0.315s ease;
+            transition: box-shadow 0.315s ease;
         }
 
         @media (hover: hover) {
             #map-svg-container:hover {
                 box-shadow: 0 16px 34px rgba(49, 131, 225, 0.13);
-                transform: translateY(-2px);
             }
         }
 
@@ -189,6 +188,7 @@
             display: block;
             width: 100%;
             height: 100%;
+            touch-action: pan-y;
         }
 
         #india-svg:focus {
@@ -199,6 +199,44 @@
             outline: 3px solid rgba(49, 131, 225, 0.65);
             outline-offset: -3px;
         }
+
+        #india-svg.map-zoomed {
+            touch-action: none;
+            user-select: none;
+            cursor: grab;
+        }
+
+        #india-svg.map-dragging { cursor: grabbing; }
+
+        .map-zoom-controls {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: grid;
+            border: 1px solid #bad6ed;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgb(36 42 47 / 12%);
+        }
+
+        .map-zoom-controls[hidden] { display: none; }
+        .map-zoom-controls button {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 0;
+            border-radius: inherit;
+            background: transparent;
+            color: #236aa9;
+            font: 500 24px/1 "Work Sans", sans-serif;
+            cursor: pointer;
+        }
+        .map-zoom-controls button + button { border-top: 1px solid #dce8f1; }
+        .map-zoom-controls button:not(:disabled):hover { background: #edf5fc; }
+        .map-zoom-controls button:focus-visible { outline: 2px solid #236aa9; outline-offset: -3px; }
+        .map-zoom-controls button:disabled { color: #8997a4; cursor: default; }
 
         #map-status {
             position: absolute;
@@ -226,7 +264,6 @@
             min-height: 0;
             max-height: none;
             border-radius: 0;
-            transform: none;
             box-shadow: none;
         }
 
@@ -499,6 +536,7 @@
             display: none;
             z-index: 9999;
             line-height: 1.5;
+            white-space: pre-line;
         }
     </style>
 </head>
@@ -579,6 +617,10 @@
                 <div id="map-svg-container">
                     <svg id="india-svg"></svg>
                     <p id="map-status" role="status">Loading map…</p>
+                    <div id="map-zoom-controls" class="map-zoom-controls" role="group" aria-label="Map zoom" hidden>
+                        <button id="map-zoom-in" type="button" aria-label="Zoom in" aria-controls="india-svg">+</button>
+                        <button id="map-zoom-out" type="button" aria-label="Zoom out" aria-controls="india-svg">−</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -681,9 +723,8 @@
         const tooltip = window.d3?.select("#expl-tooltip");
         let mapRevealObserver = null;
         let mapRenderVersion = 0;
-        let mapRevealRun = 0;
 
-        function prepareMapReveal(container, scratchReveals, boundaryPaths, renderVersion, setRevealReady) {
+        function prepareMapReveal(container, scratchReveals, renderVersion, setRevealReady) {
             if (mapRevealObserver) mapRevealObserver.disconnect();
             const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             if (reducedMotion || !("IntersectionObserver" in window)) {
@@ -699,13 +740,6 @@
             };
 
             const resetReveal = () => {
-                mapRevealRun += 1;
-                boundaryPaths.interrupt("map-boundary-trace").each(function () {
-                    const length = this.getTotalLength();
-                    d3.select(this)
-                        .attr("stroke-dasharray", `${length} ${length}`)
-                        .attr("stroke-dashoffset", length);
-                });
                 scratchReveals.interrupt("map-scratch-reveal")
                     .attr("transform", reveal => scratchTransform(reveal, 0));
                 setRevealReady(false);
@@ -713,31 +747,18 @@
 
             const startReveal = () => {
                 if (renderVersion !== mapRenderVersion) return;
-                const revealRun = ++mapRevealRun;
-
-                boundaryPaths.transition("map-boundary-trace")
-                    .duration(648)
-                    .ease(d3.easeCubicInOut)
-                    .attr("stroke-dashoffset", 0);
-
-                window.setTimeout(() => {
-                    if (renderVersion !== mapRenderVersion || revealRun !== mapRevealRun) return;
-                    const scratchRevealWindow = 495;
-                    const scratchRevealCount = scratchReveals.size();
-                    scratchReveals.transition("map-scratch-reveal")
-                        .delay((_, index) => scratchRevealCount > 1
-                            ? index * scratchRevealWindow / (scratchRevealCount - 1)
-                            : 0)
-                        .duration(252)
-                        .ease(d3.easeCubicOut)
-                        .attr("transform", reveal => scratchTransform(reveal, 1));
-
-                    window.setTimeout(() => {
-                        if (renderVersion === mapRenderVersion && revealRun === mapRevealRun) {
-                            setRevealReady(true);
-                        }
-                    }, 765);
-                }, 666);
+                const revealWindow = 495;
+                const revealCount = scratchReveals.size();
+                scratchReveals.transition("map-scratch-reveal")
+                    .delay((_, index) => revealCount > 1 ? index * revealWindow / (revealCount - 1) : 0)
+                    .duration(252)
+                    .ease(d3.easeCubicOut)
+                    .attr("transform", reveal => scratchTransform(reveal, 1))
+                    .end().then(() => {
+                        if (renderVersion === mapRenderVersion) setRevealReady(true);
+                    }, () => {
+                        // Leaving the map interrupts the reveal.
+                    });
             };
 
             resetReveal();
@@ -754,6 +775,28 @@
                 });
             }, { threshold: [0, 0.8] });
             mapRevealObserver.observe(container);
+        }
+
+        function groupOverlappingMapPoints(points, hitSize) {
+            const groups = new Map();
+            const remaining = new Set(points);
+            while (remaining.size) {
+                const first = remaining.values().next().value;
+                const group = [first];
+                remaining.delete(first);
+                // Growing the group also finds markers connected through another marker.
+                for (const point of group) {
+                    for (const candidate of remaining) {
+                        if (Math.abs(point.x - candidate.x) <= hitSize && Math.abs(point.y - candidate.y) <= hitSize) {
+                            group.push(candidate);
+                            remaining.delete(candidate);
+                        }
+                    }
+                }
+                const names = [...new Set(group.map(point => point.name))].sort((a, b) => a.localeCompare(b));
+                for (const point of group) groups.set(point, names);
+            }
+            return groups;
         }
 
         // ── Map render ────────────────────────────────────────────────────
@@ -774,89 +817,10 @@
             svg.attr("width", W)
                 .attr("height", H)
                 .attr("tabindex", 0)
-                .attr("aria-label", "Interactive map of India and Nepal. Select a state to zoom in; press Escape to reset the map.");
+                .attr("aria-label", "Interactive map of India and Nepal. Scroll, pinch or use the buttons to zoom. Drag when zoomed in. Press Escape to reset the map.")
+                .classed("map-zoomed map-dragging", false);
             svg.selectAll("*").remove();
-
-            // The map is built in three layers: a gradient base, the muted
-            // coating, and state outlines drawn above both. Visited places
-            // punch compact square reveals through the coating.
-            const scratchSize = Math.max(7, Math.min(W, H) * 0.014);
-            const defs = svg.append("defs");
-            const gradient = defs.append("linearGradient")
-                .attr("id", "visited-gradient")
-                .attr("gradientUnits", "userSpaceOnUse")
-                .attr("x1", 0).attr("y1", H)
-                .attr("x2", W).attr("y2", 0);
-
-            <!--     Use 0, 25, 50, 75, 100       -->
-            gradient.append("stop").attr("offset", "30%").attr("stop-color", "#4f42a5");
-            gradient.append("stop").attr("offset", "40%").attr("stop-color", "#7c3aed");
-            gradient.append("stop").attr("offset", "50%").attr("stop-color", "#2563eb");
-            gradient.append("stop").attr("offset", "60%").attr("stop-color", "#06b6d4");
-            gradient.append("stop").attr("offset", "70%").attr("stop-color", "#0fd0ed");
-
-            const gradientBorder = defs.append("linearGradient")
-                .attr("id", "visited-gradient-border")
-                .attr("gradientUnits", "userSpaceOnUse")
-                .attr("x1", 0).attr("y1", H)
-                .attr("x2", W).attr("y2", 0);
-
-            gradientBorder.append("stop").attr("offset", "30%").attr("stop-color", "#180d68");
-            gradientBorder.append("stop").attr("offset", "40%").attr("stop-color", "#5723b3");
-            gradientBorder.append("stop").attr("offset", "50%").attr("stop-color", "#1747ae");
-            gradientBorder.append("stop").attr("offset", "60%").attr("stop-color", "#087f98");
-            gradientBorder.append("stop").attr("offset", "70%").attr("stop-color", "#1298ad");
-
-            const mask = defs.append("mask")
-                .attr("id", "visited-reveal-mask")
-                .attr("maskUnits", "userSpaceOnUse")
-                .attr("x", 0).attr("y", 0).attr("width", W).attr("height", H);
-
-            mask.append("rect")
-                .attr("class", "mask-coating")
-                .attr("width", W).attr("height", H)
-                .attr("fill", "white");
-
-            const pointReveals = VISITED_PLACES.map(place => {
-                const [x, y] = projection([place.lng, place.lat]);
-                return {
-                    ...place,
-                    visitLabels: (place.visitDates ?? []).map(parseTravelDate).filter(Boolean)
-                        .sort((a, b) => b.sortValue - a.sortValue)
-                        .map(date => [date.day, formatMonth(date), date.year].filter(Boolean).join(" ")),
-                    kind: "place",
-                    x: x - scratchSize / 2,
-                    y: y - scratchSize / 2,
-                    width: scratchSize,
-                    height: scratchSize
-                };
-            });
-
-            const areaReveals = VISITED_AREAS.flatMap(area => {
-                if (!Array.isArray(area.points) || area.points.length < 4) return [];
-                return [{
-                    ...area,
-                    kind: "area",
-                    polygon: area.points.map(point => projection([point.lng, point.lat]))
-                }];
-            });
-
-            mask.selectAll("polygon.area-scratch-reveal")
-                .data(areaReveals)
-                .enter().append("polygon")
-                .attr("class", "area-scratch-reveal")
-                .attr("points", d => d.polygon.map(point => point.join(",")).join(" "))
-                .attr("fill", "black");
-
-            const pointMaskRects = mask.selectAll("rect.scratch-reveal")
-                .data(pointReveals)
-                .enter().append("rect")
-                .attr("class", "scratch-reveal")
-                .attr("x", d => d.x)
-                .attr("y", d => d.y)
-                .attr("width", d => d.width)
-                .attr("height", d => d.height)
-                .attr("fill", "black");
+            tooltip.style("display", "none");
 
             // The Nepal source uses the opposite polygon winding from D3's
             // spherical GeoJSON convention. Reverse its exterior ring so the
@@ -875,25 +839,115 @@
                 ...indiaData.features.map(feature => ({ ...feature, mapCountry: "india" })),
                 { ...nepalShape, mapCountry: "nepal" }
             ];
+            const [[mapLeft, mapTop], [mapRight, mapBottom]] = path.bounds({
+                type: "FeatureCollection",
+                features: mapShapes,
+            });
+
+            // The map is built in three layers: a gradient base, the muted
+            // coating, and state outlines drawn above both. Visited places
+            // punch compact square reveals through the coating.
+            const scratchSize = Math.max(7, Math.min(W, H) * 0.014);
+            const defs = svg.append("defs");
+            const mapGradients = [
+                ["visited-gradient", ["#4f42a5", "#7c3aed", "#2563eb", "#06b6d4", "#0fd0ed"]],
+                ["visited-gradient-border", ["#180d68", "#5723b3", "#1747ae", "#087f98", "#1298ad"]],
+            ];
+            for (const [id, colors] of mapGradients) {
+                defs.append("linearGradient")
+                    .attr("id", id)
+                    .attr("gradientUnits", "userSpaceOnUse")
+                    .attr("x1", 0).attr("y1", H)
+                    .attr("x2", W).attr("y2", 0)
+                    .selectAll("stop")
+                    .data(colors)
+                    .join("stop")
+                    .attr("offset", (_, index) => `${30 + index * 10}%`)
+                    .attr("stop-color", color => color);
+            }
+
+            // Both masks share the same reveals, so the border color follows the scratch edge.
+            const scratches = defs.append("g").attr("id", "visited-scratches");
+            const maskX = Math.min(0, mapLeft - scratchSize);
+            const maskY = Math.min(0, mapTop - scratchSize);
+            const maskWidth = Math.max(W, mapRight + scratchSize) - maskX;
+            const maskHeight = Math.max(H, mapBottom + scratchSize) - maskY;
+            const addScratchMask = (id, baseFill, scratchFill) => {
+                const mask = defs.append("mask")
+                    .attr("id", id)
+                    .attr("maskUnits", "userSpaceOnUse")
+                    .attr("x", maskX).attr("y", maskY).attr("width", maskWidth).attr("height", maskHeight);
+                mask.append("rect")
+                    .attr("x", maskX).attr("y", maskY).attr("width", maskWidth).attr("height", maskHeight)
+                    .attr("fill", baseFill);
+                mask.append("use").attr("href", "#visited-scratches").attr("fill", scratchFill);
+            };
+            addScratchMask("visited-reveal-mask", "white", "black");
+            addScratchMask("visited-border-mask", "black", "white");
+
+            const pointReveals = VISITED_PLACES.map(place => {
+                const [x, y] = projection([place.lng, place.lat]);
+                return {
+                    ...place,
+                    x: x - scratchSize / 2,
+                    y: y - scratchSize / 2,
+                    width: scratchSize,
+                    height: scratchSize
+                };
+            });
+
+            const areaReveals = VISITED_AREAS.flatMap(area => {
+                if (!Array.isArray(area.points) || area.points.length < 4) return [];
+                return [{
+                    ...area,
+                    polygon: area.points.map(point => projection([point.lng, point.lat]))
+                }];
+            });
+
+            scratches.selectAll("polygon.area-scratch-reveal")
+                .data(areaReveals)
+                .enter().append("polygon")
+                .attr("class", "area-scratch-reveal")
+                .attr("points", d => d.polygon.map(point => point.join(",")).join(" "));
+
+            const pointMaskRects = scratches.selectAll("rect.scratch-reveal")
+                .data(pointReveals)
+                .enter().append("rect")
+                .attr("class", "scratch-reveal")
+                .attr("x", d => d.x)
+                .attr("y", d => d.y)
+                .attr("width", d => d.width)
+                .attr("height", d => d.height);
+
             const mapViewport = svg.append("g").attr("class", "map-viewport");
-            let activeMapShape = null;
-            let stateViewReady = false;
+            const zoomInButton = document.getElementById("map-zoom-in");
+            const zoomOutButton = document.getElementById("map-zoom-out");
+            const maxZoom = 14;
+            const viewCenter = [W / 2, H / 2];
+            let transform = d3.zoomIdentity;
+            let navigating = false;
             let mapRevealReady = false;
-            let pinnedLocation = null;
+            let pinnedGroup = null;
+            let hitSize = scratchSize;
+            let pointGroups = new Map();
             let pointTargets;
             let areaTargets;
+
+            const isOnMap = coordinates => mapShapes.some(shape => d3.geoContains(shape, coordinates)) ||
+                d3.geoContains(nepalData, coordinates);
+            const mapPoints = pointReveals.filter(place => isOnMap([place.lng, place.lat]));
+            const mapAreas = areaReveals.filter(area => isOnMap([area.points[0].lng, area.points[0].lat]));
+
             const hideLocationTooltip = () => {
-                pinnedLocation = null;
+                pinnedGroup = null;
                 tooltip.style("display", "none");
             };
-            const locationShape = d => d.kind === "area"
-                ? shapeForCoordinates(d.points[0].lng, d.points[0].lat)
-                : shapeForCoordinates(d.lng, d.lat);
+            const canInspectLocations = () => mapRevealReady && !navigating;
             const syncLocationTargets = () => {
-                const canInspect = stateViewReady && mapRevealReady;
-                const pointerEvents = d => canInspect && locationShape(d) === activeMapShape ? "all" : "none";
-                pointTargets?.style("pointer-events", pointerEvents);
-                areaTargets?.style("pointer-events", pointerEvents);
+                const canInspect = canInspectLocations();
+                pointTargets.style("pointer-events", canInspect ? "all" : "none");
+                areaTargets.style("pointer-events", canInspect ? "all" : "none");
+                pointGroups = canInspect ? groupOverlappingMapPoints(mapPoints, hitSize) : new Map();
             };
             const setRevealReady = ready => {
                 mapRevealReady = ready;
@@ -903,154 +957,75 @@
             const resizePointReveals = zoom => {
                 // Counter the viewport scale so a visited city stays a compact square.
                 const visibleSize = Math.min(scratchSize, 14 / zoom);
-                const hitSize = Math.min(scratchSize, 24 / zoom);
+                hitSize = Math.min(scratchSize, 24 / zoom);
                 for (const [selection, size] of [[pointMaskRects, visibleSize], [pointTargets, hitSize]]) {
-                    selection.interrupt("state-marker-size")
-                        .transition("state-marker-size")
-                        .duration(684)
-                        .ease(d3.easeCubicInOut)
-                        .attr("x", d => d.x + (d.width - size) / 2)
+                    selection.attr("x", d => d.x + (d.width - size) / 2)
                         .attr("y", d => d.y + (d.height - size) / 2)
                         .attr("width", size)
                         .attr("height", size);
                 }
             };
             const showLocationTooltip = (event, location) => {
-                if (!stateViewReady || !mapRevealReady || locationShape(location) !== activeMapShape) return;
-                const visits = location.visitLabels?.length
-                    ? `<br>Visits: ${location.visitLabels.map(escapeHtml).join(" · ")}` : "";
+                if (!canInspectLocations()) return;
+                const names = new Set(pointGroups.get(location) ?? [location.name]);
+                const position = d3.pointer(event, mapViewport.node());
+                for (const area of mapAreas) {
+                    if (d3.polygonContains(area.polygon, position)) names.add(area.name);
+                }
                 tooltip.style("display", "block")
-                    .html(`<strong>${escapeHtml(location.name)}</strong><br>${escapeHtml(location.state)}${visits}`);
+                    .text([...names].join("\n"));
                 const { offsetWidth, offsetHeight } = tooltip.node();
                 const left = Math.min(event.clientX + 14, window.innerWidth - offsetWidth - 8);
-                const top = Math.min(event.clientY - 34, window.innerHeight - offsetHeight - 8);
-                tooltip.style("left", `${Math.max(8, left)}px`)
-                    .style("top", `${Math.max(8, top)}px`);
-            };
-            const coverPadding = Math.max(W, H) * 10;
-            const coverPath = `M${-coverPadding},${-coverPadding}H${W + coverPadding}V${H + coverPadding}H${-coverPadding}Z`;
-            const outsideStateFade = mapViewport.append("path")
-                .attr("class", "outside-state-fade")
-                .attr("fill", "#f1f6fa")
-                .attr("fill-rule", "evenodd")
-                .style("pointer-events", "none")
-                .attr("display", "none")
-                .attr("opacity", 0);
-            const selectedStateOutline = mapViewport.append("path")
-                .attr("class", "selected-state-outline")
-                .attr("fill", "none")
-                .attr("stroke", "url(#visited-gradient-border)")
-                .attr("stroke-width", 0.95)
-                .attr("vector-effect", "non-scaling-stroke")
-                .style("pointer-events", "none")
-                .attr("display", "none");
-
-            const showAllMapShapes = () => {
-                mapViewport.selectAll(".map-shape").attr("display", null);
+                const above = event.clientY - offsetHeight - 10;
+                const top = above >= 8 ? above : Math.min(event.clientY + 14, window.innerHeight - offsetHeight - 8);
+                tooltip.style("left", Math.max(8, left) + "px")
+                    .style("top", Math.max(8, top) + "px");
             };
 
-            const showOnlyMapShape = shape => {
-                mapViewport.selectAll(".map-shape")
-                    .attr("display", d => d === shape ? null : "none");
+            const updateZoomControls = () => {
+                zoomInButton.disabled = transform.k >= maxZoom;
+                zoomOutButton.disabled = transform.k <= 1;
+                svg.classed("map-zoomed", transform.k > 1);
             };
 
-            const resetMapZoom = () => {
-                if (!activeMapShape) return;
-                activeMapShape = null;
-                stateViewReady = false;
-                syncLocationTargets();
-                hideLocationTooltip();
-                resizePointReveals(1);
-                showAllMapShapes();
-                outsideStateFade
-                    .interrupt("state-fade")
-                    .attr("display", null)
-                    .attr("opacity", 1)
-                    .transition("state-fade")
-                    .duration(684)
-                    .ease(d3.easeCubicInOut)
-                    .attr("opacity", 0)
-                    .on("end", function () {
-                        d3.select(this).attr("display", "none");
-                    });
-                selectedStateOutline
-                    .interrupt("state-fade")
-                    .transition("state-fade")
-                    .duration(684)
-                    .ease(d3.easeCubicInOut)
-                    .attr("opacity", 0)
-                    .on("end", function () {
-                        d3.select(this).attr("display", "none").attr("opacity", 1);
-                    });
-                mapViewport.interrupt("state-zoom")
-                    .transition("state-zoom")
-                    .duration(684)
-                    .ease(d3.easeCubicInOut)
-                    .attr("transform", "translate(0, 0) scale(1)")
-                    .on("end", function () {
-                        d3.select(this).attr("transform", null);
-                    });
-            };
+            const mapZoom = d3.zoom()
+                .extent([[0, 0], [W, H]])
+                .scaleExtent([1, maxZoom])
+                .clickDistance(6)
+                .filter(event => {
+                    if (event.type === "wheel") return event.deltaY !== 0;
+                    if (event.type === "mousedown") return transform.k > 1 && event.button === 0 && !event.ctrlKey;
+                    // A single finger can still scroll the page at the overview scale.
+                    return event.type === "touchstart" && (event.touches.length > 1 || transform.k > 1);
+                })
+                .constrain(candidate => {
+                    if (candidate.k <= 1) return d3.zoomIdentity;
+                    const [x, y] = candidate.invert(viewCenter);
+                    const centerX = Math.max(mapLeft, Math.min(mapRight, x));
+                    const centerY = Math.max(mapTop, Math.min(mapBottom, y));
+                    return candidate.translate(x - centerX, y - centerY);
+                })
+                .on("zoom", event => {
+                    const next = event.transform;
+                    if (next.k === transform.k && next.x === transform.x && next.y === transform.y) return;
+                    if (!navigating) {
+                        navigating = true;
+                        hideLocationTooltip();
+                        syncLocationTargets();
+                    }
+                    if (next.k !== transform.k) resizePointReveals(next.k);
+                    transform = next;
+                    mapViewport.attr("transform", transform);
+                    svg.classed("map-dragging", event.sourceEvent?.type === "mousemove");
+                    updateZoomControls();
+                })
+                .on("end", () => {
+                    if (!navigating) return;
+                    navigating = false;
+                    svg.classed("map-dragging", false);
+                    syncLocationTargets();
+                });
 
-            const zoomToShape = (event, shape) => {
-                if (event) event.stopPropagation();
-                if (activeMapShape === shape) {
-                    resetMapZoom();
-                    return;
-                }
-
-                const [[x0, y0], [x1, y1]] = path.bounds(shape);
-                const shapeWidth = x1 - x0;
-                const shapeHeight = y1 - y0;
-                if (!Number.isFinite(shapeWidth) || !Number.isFinite(shapeHeight) || !shapeWidth || !shapeHeight) return;
-
-                const zoom = Math.min(7, 0.86 / Math.max(shapeWidth / W, shapeHeight / H));
-                const translateX = W / 2 - zoom * (x0 + x1) / 2;
-                const translateY = H / 2 - zoom * (y0 + y1) / 2;
-                activeMapShape = shape;
-                stateViewReady = false;
-                syncLocationTargets();
-                hideLocationTooltip();
-                resizePointReveals(zoom);
-                outsideStateFade
-                    .attr("d", `${coverPath}${path(shape)}`)
-                    .attr("display", null)
-                    .attr("opacity", 0)
-                    .raise()
-                    .transition("state-fade")
-                    .duration(684)
-                    .ease(d3.easeCubicInOut)
-                    .attr("opacity", 1);
-                selectedStateOutline
-                    .attr("d", path(shape))
-                    .attr("display", null)
-                    .attr("opacity", 1)
-                    .raise();
-
-                mapViewport.interrupt("state-zoom")
-                    .transition("state-zoom")
-                    .duration(684)
-                    .ease(d3.easeCubicInOut)
-                    .attr("transform", `translate(${translateX}, ${translateY}) scale(${zoom})`)
-                    .on("end", () => {
-                        if (activeMapShape === shape) {
-                            showOnlyMapShape(shape);
-                            outsideStateFade.interrupt("state-fade")
-                                .attr("display", "none")
-                                .attr("opacity", 0);
-                            stateViewReady = true;
-                            syncLocationTargets();
-                        }
-                    });
-            };
-
-            const shapeForCoordinates = (lng, lat) => {
-                const coordinates = [lng, lat];
-                return mapShapes.find(shape => d3.geoContains(shape, coordinates))
-                    || (d3.geoContains(nepalData, coordinates)
-                        ? mapShapes.find(shape => shape.mapCountry === "nepal")
-                        : null);
-            };
             const statePaths = selection => selection
                 .data(mapShapes)
                 .enter().append("path")
@@ -1061,88 +1036,79 @@
             statePaths(mapViewport.append("g").attr("class", "map-gradient-layer").selectAll("path"))
                 .attr("fill", "url(#visited-gradient)");
 
-            statePaths(mapViewport.append("g").attr("class", "map-gradient-boundaries").selectAll("path"))
-                .attr("fill", "none")
-                .attr("stroke", "url(#visited-gradient-border)")
-                .attr("stroke-width", 0.65)
-                .attr("vector-effect", "non-scaling-stroke");
-
             statePaths(mapViewport.append("g")
                 .attr("class", "map-coating-layer")
                 .attr("mask", "url(#visited-reveal-mask)")
                 .selectAll("path"))
                 .attr("fill", d => d.mapCountry === "nepal" ? "#EBF8FF" : "#d8ecfa");
 
-            statePaths(mapViewport.append("g")
-                .attr("class", "map-boundaries")
-                .attr("mask", "url(#visited-reveal-mask)")
-                .selectAll("path"))
+            statePaths(defs.append("g").attr("id", "map-outline-paths").selectAll("path"))
                 .attr("fill", "none")
-                .attr("stroke", "#7ab8d9")
-                .attr("stroke-width", 0.65)
+                .attr("stroke-width", 0.85)
+                .attr("stroke-linejoin", "round")
                 .attr("vector-effect", "non-scaling-stroke");
 
-            statePaths(mapViewport.append("g").attr("class", "map-state-targets").selectAll("path"))
-                .attr("fill", "transparent")
-                .style("cursor", "zoom-in")
-                .on("click", zoomToShape);
+            mapViewport.append("use")
+                .attr("class", "map-boundaries")
+                .attr("href", "#map-outline-paths")
+                .attr("stroke", "#7ab8d9")
+                .attr("pointer-events", "none");
+            mapViewport.append("use")
+                .attr("href", "#map-outline-paths")
+                .attr("mask", "url(#visited-border-mask)")
+                .attr("stroke", "url(#visited-gradient-border)")
+                .attr("pointer-events", "none");
 
-            // Invisible hit areas retain useful tooltips without adding visible
-            // markers above the scratch reveals. Area reveals use one target,
-            // so nearby places do not create a stack of competing hover labels.
+            // Use the same tooltip and tap handling for both kinds of invisible target.
+            const groupFor = location => pointGroups.get(location) ?? location;
+            const inspect = targets => targets
+                .attr("fill", "transparent")
+                .style("cursor", "pointer")
+                .style("pointer-events", "none")
+                .on("mouseenter mousemove", (event, location) => {
+                    if (pinnedGroup === groupFor(location)) return;
+                    pinnedGroup = null;
+                    showLocationTooltip(event, location);
+                })
+                .on("mouseleave", (event, location) => {
+                    if (pinnedGroup !== groupFor(location)) hideLocationTooltip();
+                })
+                .on("click", (event, location) => {
+                    event.stopPropagation();
+                    pinnedGroup = groupFor(location);
+                    showLocationTooltip(event, location);
+                });
             pointTargets = mapViewport.append("g").attr("class", "visited-place-targets").selectAll("rect")
-                .data(pointReveals)
+                .data(mapPoints)
                 .enter().append("rect")
                 .attr("x", d => d.x)
                 .attr("y", d => d.y)
                 .attr("width", d => d.width)
-                .attr("height", d => d.height)
-                .attr("fill", "transparent")
-                .style("cursor", "pointer")
-                .style("pointer-events", "none")
-                .on("mouseover", showLocationTooltip)
-                .on("mousemove", (event, d) => {
-                    if (pinnedLocation !== d) showLocationTooltip(event, d);
-                })
-                .on("mouseout", (event, d) => {
-                    if (pinnedLocation !== d) tooltip.style("display", "none");
-                })
-                .on("click", (event, d) => {
-                    event.stopPropagation();
-                    pinnedLocation = d;
-                    showLocationTooltip(event, d);
-                });
+                .attr("height", d => d.height);
 
             areaTargets = mapViewport.append("g").attr("class", "visited-area-targets").selectAll("polygon")
-                .data(areaReveals)
+                .data(mapAreas)
                 .enter().append("polygon")
-                .attr("points", d => d.polygon.map(point => point.join(",")).join(" "))
-                .attr("fill", "transparent")
-                .style("cursor", "pointer")
-                .style("pointer-events", "none")
-                .on("mouseover", showLocationTooltip)
-                .on("mousemove", (event, d) => {
-                    if (pinnedLocation !== d) showLocationTooltip(event, d);
-                })
-                .on("mouseout", (event, d) => {
-                    if (pinnedLocation !== d) tooltip.style("display", "none");
-                })
-                .on("click", (event, d) => {
-                    event.stopPropagation();
-                    pinnedLocation = d;
-                    showLocationTooltip(event, d);
-                });
+                .attr("points", d => d.polygon.map(point => point.join(",")).join(" "));
+            inspect(pointTargets);
+            inspect(areaTargets);
             mapViewport.select(".visited-place-targets").raise();
 
-            svg.on("click", resetMapZoom)
+            svg.interrupt()
+                .call(mapZoom)
+                .on("dblclick.zoom", null)
+                .call(mapZoom.transform, d3.zoomIdentity)
                 .on("keydown", event => {
-                    if (event.key === "Escape") resetMapZoom();
+                    if (event.key === "Escape") svg.call(mapZoom.transform, d3.zoomIdentity);
                 });
+            zoomInButton.onclick = () => svg.call(mapZoom.scaleBy, 1.4);
+            zoomOutButton.onclick = () => svg.call(mapZoom.scaleBy, 1 / 1.4);
+            updateZoomControls();
+            document.getElementById("map-zoom-controls").hidden = false;
 
             prepareMapReveal(
                 container,
-                mask.selectAll(".scratch-reveal, .area-scratch-reveal"),
-                svg.selectAll(".map-gradient-boundaries path, .map-boundaries path"),
+                scratches.selectAll(".scratch-reveal, .area-scratch-reveal"),
                 renderVersion,
                 setRevealReady
             );
